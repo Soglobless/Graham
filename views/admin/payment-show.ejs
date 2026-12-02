@@ -1,0 +1,42 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head">
+  <div><h1>Payment details</h1><p><%= p.reference %></p></div>
+  <a class="btn secondary" href="/admin/payments">Back to payments</a>
+</div>
+<div class="grid side">
+  <div class="card">
+    <dl class="kv">
+      <dt>Student</dt><dd><a href="/admin/students/<%= p.student_id %>"><%= p.full_name %></a> (<%= p.student_no %>)</dd>
+      <dt>Payment for</dt><dd><%= CATEGORY_LABEL[p.category] || p.category %></dd>
+      <dt>Description</dt><dd><%= p.description || '-' %></dd>
+      <dt>Amount</dt><dd><strong><%= ghs(p.amount) %></strong></dd>
+      <dt>Method</dt><dd><%= p.method %><%= p.gateway ? ' (' + p.gateway + ')' : '' %></dd>
+      <dt>Transaction ID</dt><dd><%= p.transaction_id || '-' %></dd>
+      <dt>Status</dt><dd><%- include('../partials/badge', { status: p.status }) %></dd>
+      <dt>Date paid</dt><dd><%= p.paid_at ? fmtDateTime(p.paid_at) : '-' %></dd>
+      <dt>Created</dt><dd><%= fmtDateTime(p.created_at) %></dd>
+      <dt>Recorded by</dt><dd><%= p.recorded_by_name || 'Online / student' %></dd>
+      <dt>Note</dt><dd><%= p.note || '-' %></dd>
+    </dl>
+  </div>
+  <div class="card">
+    <h3>Actions</h3>
+    <% if (p.receipt_no) { %>
+      <p>Receipt <strong><%= p.receipt_no %></strong></p>
+      <div class="btn-row">
+        <a class="btn" href="/receipts/<%= encodeURIComponent(p.receipt_no) %>">View receipt</a>
+        <a class="btn secondary" href="/receipts/<%= encodeURIComponent(p.receipt_no) %>/pdf" target="_blank" rel="noopener">PDF</a>
+      </div>
+    <% } else { %>
+      <p class="muted">No receipt has been issued for this payment.</p>
+    <% } %>
+    <% if (isAdmin && p.status === 'pending') { %>
+      <hr style="margin:1rem 0;border:0;border-top:1px solid var(--line)">
+      <form class="inline" method="post" action="/admin/payments/<%= p.id %>/cancel" data-confirm="Cancel this pending payment? This cannot be undone.">
+        <%- include('../partials/csrf') %>
+        <button class="btn danger" type="submit">Cancel pending payment</button>
+      </form>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/portal-foot') %>

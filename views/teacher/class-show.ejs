@@ -1,0 +1,50 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head">
+  <div><h1><%= c.name %></h1><p><%= c.programme_name || 'No programme' %><% if (c.schedule) { %> · <%= c.schedule %><% } %><% if (c.room) { %> · Room <%= c.room %><% } %></p></div>
+  <div class="btn-row">
+    <a class="btn" href="/teacher/attendance?class_id=<%= c.id %>">Mark attendance</a>
+    <a class="btn secondary" href="/teacher/classes">&larr; All classes</a>
+  </div>
+</div>
+
+<div class="grid side">
+  <div class="card">
+    <div class="card-head"><h2>Students (<%= students.length %>)</h2></div>
+    <% if (!students.length) { %><div class="empty">No students in this class yet.</div><% } else { %>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Student</th><th>ID</th><th>Gender</th><th>Phone</th></tr></thead>
+      <tbody>
+      <% students.forEach(function (s) { %>
+        <tr>
+          <td><div class="person"><img class="avatar" src="<%= photoUrl('student', s.photo) %>" alt=""><a href="/teacher/students/<%= s.id %>"><strong><%= s.full_name %></strong></a></div></td>
+          <td><%= s.student_no %></td><td><%= s.gender || '—' %></td><td><%= s.phone || '—' %></td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table></div>
+    <% } %>
+  </div>
+
+  <div>
+    <div class="card mb">
+      <h2>My subjects</h2>
+      <% if (!subjects.length) { %><p class="muted">None.</p><% } else { %>
+      <ul style="margin:0;padding-left:1.1rem">
+        <% subjects.forEach(function (s) { %>
+          <li><%= s.subject_name %> &middot; <a href="/teacher/results?pair=<%= s.class_id %>:<%= s.subject_id %>">Enter results</a></li>
+        <% }) %>
+      </ul>
+      <% } %>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Materials</h2><a class="btn sm secondary" href="/teacher/materials">Manage</a></div>
+      <% if (!materials.length) { %><p class="muted">No materials uploaded.</p><% } else { %>
+      <% materials.forEach(function (m) { %>
+        <p style="margin-bottom:.6rem"><a href="/media/material/<%= encodeURIComponent(m.file) %>"><%- icon('download', 16) %> <%= m.title %></a><br>
+          <span class="muted small"><%= m.subject_name || 'General' %> · <%= fmtDate(m.created_at) %></span></p>
+      <% }) %>
+      <% } %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/portal-foot') %>

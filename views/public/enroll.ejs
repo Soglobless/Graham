@@ -1,0 +1,39 @@
+<%- include('../partials/public-head') %>
+<div class="page-hero"><div class="wrap"><h1>Enroll now</h1><p>Fill in this form and the school office will contact you to confirm your place.</p></div></div>
+<section class="section">
+  <div class="wrap" style="max-width:820px">
+    <form class="card" method="post" action="/enroll">
+      <%- include('../partials/csrf') %>
+      <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <fieldset>
+        <legend>Student</legend>
+        <div class="form-grid">
+          <div class="field full"><label for="full_name">Full name</label><input id="full_name" name="full_name" type="text" maxlength="120" required value="<%= form.full_name || '' %>"></div>
+          <div class="field"><label for="dob">Date of birth</label><input id="dob" name="dob" type="date" value="<%= form.dob || '' %>"></div>
+          <div class="field"><label for="gender">Gender</label>
+            <select id="gender" name="gender"><option value="">Select…</option>
+              <option <%= form.gender === 'Male' ? 'selected' : '' %>>Male</option><option <%= form.gender === 'Female' ? 'selected' : '' %>>Female</option></select></div>
+          <div class="field"><label for="phone">Student phone</label><input id="phone" name="phone" type="tel" maxlength="30" value="<%= form.phone || '' %>"></div>
+          <div class="field"><label for="email">Student email (optional)</label><input id="email" name="email" type="email" maxlength="120" value="<%= form.email || '' %>"></div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Parent / guardian</legend>
+        <div class="form-grid">
+          <div class="field"><label for="guardian_name">Guardian name</label><input id="guardian_name" name="guardian_name" type="text" maxlength="120" value="<%= form.guardian_name || '' %>"></div>
+          <div class="field"><label for="guardian_phone">Guardian phone</label><input id="guardian_phone" name="guardian_phone" type="tel" maxlength="30" value="<%= form.guardian_phone || '' %>"></div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Programme</legend>
+        <div class="field"><label for="programme_id">Programme you are interested in</label>
+          <select id="programme_id" name="programme_id"><option value="">Not sure yet</option>
+            <% programmes.forEach(function (p) { %><option value="<%= p.id %>" <%= String(form.programme_id) === String(p.id) ? 'selected' : '' %>><%= p.name %></option><% }) %>
+          </select></div>
+        <div class="field"><label for="message">Anything else we should know? (optional)</label><textarea id="message" name="message" maxlength="1000" style="min-height:80px"><%= form.message || '' %></textarea></div>
+      </fieldset>
+      <button class="btn" type="submit" data-once>Submit application</button>
+    </form>
+  </div>
+</section>
+<%- include('../partials/public-foot') %>

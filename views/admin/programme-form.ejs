@@ -1,0 +1,43 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head">
+  <div><h1><%= p ? 'Edit programme' : 'Add programme' %></h1><p>Fees are in Ghana cedis. Changes apply to students registered from now on.</p></div>
+</div>
+<%- include('../partials/class-tabs') %>
+<form class="card" method="post" action="<%= p ? '/admin/classes/programmes/' + p.id : '/admin/classes/programmes' %>">
+  <%- include('../partials/csrf') %>
+  <div class="form-grid">
+    <div class="field">
+      <label for="name">Programme name</label>
+      <input id="name" name="name" type="text" required maxlength="100" value="<%= form.name || '' %>">
+    </div>
+    <div class="field">
+      <label for="duration">Duration</label>
+      <input id="duration" name="duration" type="text" maxlength="60" placeholder="e.g. 9 months" value="<%= form.duration || '' %>">
+    </div>
+    <div class="field">
+      <label for="registration_fee">Registration fee (GH₵)</label>
+      <input id="registration_fee" name="registration_fee" type="text" inputmode="decimal" value="<%= form.registration_fee || '' %>" placeholder="0.00">
+    </div>
+    <div class="field">
+      <label for="tuition_fee">Tuition fee (GH₵)</label>
+      <input id="tuition_fee" name="tuition_fee" type="text" inputmode="decimal" value="<%= form.tuition_fee || '' %>" placeholder="0.00">
+    </div>
+    <div class="field">
+      <label for="exam_fee">Examination fee (GH₵)</label>
+      <input id="exam_fee" name="exam_fee" type="text" inputmode="decimal" value="<%= form.exam_fee || '' %>" placeholder="0.00">
+    </div>
+    <div class="field full">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" rows="4" maxlength="1500"><%= form.description || '' %></textarea>
+      <div class="hint">Shown on the public Programmes page.</div>
+    </div>
+    <div class="field full">
+      <label class="check"><input type="checkbox" name="active" value="1" <%= String(form.active) === '1' ? 'checked' : '' %>> Active (visible on the website and available for new students)</label>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="btn" type="submit" data-once>Save programme</button>
+    <a class="btn secondary" href="/admin/classes/programmes">Cancel</a>
+  </div>
+</form>
+<%- include('../partials/portal-foot') %>

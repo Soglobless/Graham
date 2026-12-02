@@ -1,0 +1,14 @@
+<%- include('../partials/public-head') %>
+<div class="page-hero"><div class="wrap"><h1>Testimonials</h1><p>What our students and parents say about us.</p></div></div>
+<section class="section">
+  <div class="wrap">
+    <% if (!testimonials.length) { %><div class="empty">Testimonials will appear here soon.</div><% } else { %>
+    <div class="cards">
+      <% testimonials.forEach(function (t) { %>
+        <blockquote class="quote" style="margin:0"><p>&ldquo;<%= t.quote %>&rdquo;</p><strong><%= t.name %></strong><% if (t.role) { %><br><span class="muted small"><%= t.role %></span><% } %></blockquote>
+      <% }) %>
+    </div>
+    <% } %>
+  </div>
+</section>
+<%- include('../partials/public-foot') %>

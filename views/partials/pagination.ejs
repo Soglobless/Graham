@@ -1,0 +1,16 @@
+<%# Usage: include('../partials/pagination', { pg }) - keeps the current filters in the links %>
+<% if (typeof pg !== 'undefined' && pg && pg.pages > 1) {
+  var _src = (typeof q === 'object' && q) ? q : {};
+  var _base = Object.keys(_src).filter(function (k) { return k !== 'page' && typeof _src[k] === 'string' && _src[k] !== ''; })
+    .map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(_src[k]); }).join('&');
+  var _href = function (p) { return '?' + (_base ? _base + '&' : '') + 'page=' + p; };
+%>
+<nav class="pagination" aria-label="Pages">
+  <% if (pg.page > 1) { %><a href="<%= _href(pg.page - 1) %>">&larr; Prev</a><% } %>
+  <% for (var i = Math.max(1, pg.page - 2); i <= Math.min(pg.pages, pg.page + 2); i++) { %>
+    <% if (i === pg.page) { %><span class="cur" aria-current="page"><%= i %></span><% } else { %><a href="<%= _href(i) %>"><%= i %></a><% } %>
+  <% } %>
+  <% if (pg.page < pg.pages) { %><a href="<%= _href(pg.page + 1) %>">Next &rarr;</a><% } %>
+  <span class="muted small"><%= pg.total %> total</span>
+</nav>
+<% } %>

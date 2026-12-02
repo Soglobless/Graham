@@ -1,0 +1,28 @@
+<%- include('../partials/portal-head') %>
+<% var _edit = !!teacher; var _act = _edit ? '/admin/teachers/' + teacher.id : '/admin/teachers'; %>
+<div class="page-head">
+  <div><h1><%= _edit ? 'Edit teacher' : 'Add teacher' %></h1><p><%= _edit ? teacher.full_name : 'The teacher logs in with their email address. A temporary password is generated for you.' %></p></div>
+  <a class="btn secondary" href="<%= _edit ? '/admin/teachers/' + teacher.id : '/admin/teachers' %>">Cancel</a>
+</div>
+
+<form method="post" action="<%= _act %>?_csrf=<%= csrfToken %>" enctype="multipart/form-data" novalidate>
+  <%- include('../partials/csrf') %>
+  <fieldset>
+    <legend>Teacher details</legend>
+    <div class="form-grid">
+      <div class="field full"><label for="full_name">Full name *</label><input id="full_name" type="text" name="full_name" value="<%= form.full_name || '' %>" required maxlength="120" autocomplete="off"></div>
+      <div class="field"><label for="email">Email (login) *</label><input id="email" type="email" name="email" value="<%= form.email || '' %>" required maxlength="120" autocomplete="off"></div>
+      <div class="field"><label for="phone">Phone</label><input id="phone" type="tel" inputmode="tel" name="phone" value="<%= form.phone || '' %>" maxlength="30" autocomplete="off"></div>
+      <div class="field"><label for="subject_summary">Subjects taught</label><input id="subject_summary" type="text" name="subject_summary" value="<%= form.subject_summary || '' %>" maxlength="150" placeholder="e.g. Mathematics, Physics"></div>
+      <div class="field"><label for="qualification">Qualification</label><input id="qualification" type="text" name="qualification" value="<%= form.qualification || '' %>" maxlength="200" placeholder="e.g. BSc Mathematics, UCC"></div>
+      <div class="field full"><label for="bio">Short bio</label><textarea id="bio" name="bio" maxlength="1200"><%= form.bio || '' %></textarea></div>
+      <div class="field"><label for="photo">Photo</label><input id="photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp">
+        <div class="hint">JPG, PNG or WebP.<%= _edit && teacher.photo ? ' Leave empty to keep the current photo.' : '' %></div>
+        <% if (_edit && teacher.photo) { %><img class="avatar" style="margin-top:.5rem" src="<%= photoUrl('teacher', teacher.photo) %>" alt="Current photo"><% } %></div>
+      <div class="field"><label class="label" for="show_public">Website</label>
+        <label class="check"><input id="show_public" type="checkbox" name="show_public" value="1" <%= form.show_public ? 'checked' : '' %>> Show on the public Teachers page</label></div>
+    </div>
+  </fieldset>
+  <div class="btn-row"><button class="btn" type="submit" data-once><%= _edit ? 'Save changes' : 'Add teacher' %></button><a class="btn secondary" href="<%= _edit ? '/admin/teachers/' + teacher.id : '/admin/teachers' %>">Cancel</a></div>
+</form>
+<%- include('../partials/portal-foot') %>

@@ -1,0 +1,79 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head">
+  <div><h1>Register payment</h1><p>Record a payment received at the office. A receipt is generated automatically.</p></div>
+  <a class="btn secondary" href="/admin/payments">Back to payments</a>
+</div>
+<% if (!student) { %>
+<form class="card" method="get" action="/admin/payments/new" style="max-width:520px">
+  <h3>Step 1: choose the student</h3>
+  <div class="field">
+    <label for="student">Student ID or name</label>
+    <input id="student" name="student" type="text" list="student-list" required autocomplete="off" placeholder="Type a Student ID" value="<%= form.student_no || '' %>">
+    <datalist id="student-list">
+      <% students.forEach(function (s) { %><option value="<%= s.student_no %>"><%= s.full_name %></option><% }) %>
+    </datalist>
+    <div class="hint">Pick from the list so the Student ID is exact.</div>
+  </div>
+  <button class="btn" type="submit">Continue</button>
+</form>
+<% } else { %>
+<div class="grid side">
+  <form class="card" method="post" action="/admin/payments">
+    <%- include('../partials/csrf') %>
+    <input type="hidden" name="student_no" value="<%= student.student_no %>">
+    <h3>Payment details</h3>
+    <div class="form-grid">
+      <div class="field">
+        <label for="category">Payment for</label>
+        <select id="category" name="category" required data-pay-category>
+          <option value="">- Choose -</option>
+          <% fees.rows.forEach(function (r) { %>
+            <option value="<%= r.category %>" data-balance="<%= toCedis(r.balance) %>" <%= form.category === r.category ? 'selected' : '' %>><%= CATEGORY_LABEL[r.category] %> (owing <%= ghs(r.balance) %>)</option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="field">
+        <label for="amount">Amount (GH₵)</label>
+        <input id="amount" name="amount" type="text" inputmode="decimal" required data-pay-amount value="<%= form.amount || '' %>">
+      </div>
+      <div class="field">
+        <label for="method">Method</label>
+        <select id="method" name="method" required>
+          <% METHODS.forEach(function (m) { %><option value="<%= m %>" <%= form.method === m ? 'selected' : '' %>><%= m %></option><% }) %>
+        </select>
+      </div>
+      <div class="field">
+        <label for="date">Payment date</label>
+        <input id="date" name="date" type="date" required value="<%= form.date || '' %>">
+      </div>
+      <div class="field full">
+        <label for="transaction_id">Transaction / cheque / slip number (optional)</label>
+        <input id="transaction_id" name="transaction_id" type="text" maxlength="60" value="<%= form.transaction_id || '' %>">
+      </div>
+      <div class="field full">
+        <label for="note">Note (optional)</label>
+        <input id="note" name="note" type="text" maxlength="200" value="<%= form.note || '' %>">
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" type="submit" data-once>Record payment</button>
+      <a class="btn secondary" href="/admin/payments/new">Choose another student</a>
+    </div>
+  </form>
+  <div class="card">
+    <div class="person" style="margin-bottom:.8rem">
+      <img class="avatar" src="<%= photoUrl('student', student.photo) %>" alt="">
+      <div><strong><%= student.full_name %></strong><span class="muted small"><%= student.student_no %><%= student.class_name ? ' · ' + student.class_name : '' %></span></div>
+    </div>
+    <dl class="kv" style="grid-template-columns:1fr auto">
+      <% fees.rows.forEach(function (r) { %>
+        <dt><%= CATEGORY_LABEL[r.category] %></dt><dd class="right"><%= ghs(r.balance) %></dd>
+      <% }) %>
+      <dt><strong>Total owing</strong></dt><dd class="right"><strong><%= ghs(fees.balance) %></strong></dd>
+    </dl>
+    <p class="small muted" style="margin-top:.8rem">Charged <%= ghs(fees.charged) %> · Paid <%= ghs(fees.paid) %> · <%- include('../partials/badge', { status: fees.status }) %></p>
+    <a class="small" href="/admin/students/<%= student.id %>">View student profile</a>
+  </div>
+</div>
+<% } %>
+<%- include('../partials/portal-foot') %>

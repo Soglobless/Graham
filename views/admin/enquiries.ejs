@@ -1,0 +1,72 @@
+<%- include('../partials/portal-head') %>
+<% var _newApps = applications.filter(function (a) { return a.status === 'new'; }).length;
+   var _unread = messages.filter(function (m) { return !m.is_read; }).length; %>
+<div class="page-head">
+  <div><h1>Enquiries</h1><p>Enrolment applications and messages from the website.</p></div>
+</div>
+
+<div class="tabs" role="tablist">
+  <a href="/admin/enquiries?tab=applications" class="<%= tab === 'applications' ? 'active' : '' %>">Applications<% if (_newApps) { %> <span class="badge warn"><%= _newApps %> new</span><% } %></a>
+  <a href="/admin/enquiries?tab=messages" class="<%= tab === 'messages' ? 'active' : '' %>">Messages<% if (_unread) { %> <span class="badge warn"><%= _unread %> unread</span><% } %></a>
+</div>
+
+<% if (tab === 'applications') { %>
+  <% if (!applications.length) { %><div class="empty">No applications yet.</div><% } else { %>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Applicant</th><th>Programme</th><th>Contact</th><th>Guardian</th><th>Received</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    <% applications.forEach(function (a) { %>
+      <tr>
+        <td><strong><%= a.full_name %></strong><br><span class="muted small"><%= [a.gender, a.dob ? fmtDate(a.dob) : ''].filter(Boolean).join(' · ') %></span>
+          <% if (a.message) { %><br><span class="small"><%= a.message %></span><% } %></td>
+        <td><%= a.programme_name || '—' %></td>
+        <td><%= a.phone || '—' %><br><span class="muted small"><%= a.email || '' %></span></td>
+        <td><%= a.guardian_name || '—' %><br><span class="muted small"><%= a.guardian_phone || '' %></span></td>
+        <td class="nowrap"><%= fmtDateTime(a.created_at) %></td>
+        <td><%- include('../partials/badge', { status: a.status }) %></td>
+        <td class="actions">
+          <% if (a.status === 'new') { %>
+            <a class="btn sm" href="/admin/students/new?application=<%= a.id %>">Enrol</a>
+            <form class="inline" method="post" action="/admin/enquiries/applications/<%= a.id %>/status" data-confirm="Decline this application?">
+              <%- include('../partials/csrf') %><input type="hidden" name="status" value="rejected"><button class="btn sm danger" type="submit">Decline</button>
+            </form>
+          <% } else if (a.status === 'rejected') { %>
+            <form class="inline" method="post" action="/admin/enquiries/applications/<%= a.id %>/status">
+              <%- include('../partials/csrf') %><input type="hidden" name="status" value="new"><button class="btn sm secondary" type="submit">Re-open</button>
+            </form>
+          <% } %>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+<% } else { %>
+  <% if (!messages.length) { %><div class="empty">No messages yet.</div><% } else { %>
+  <div class="table-wrap"><table>
+    <thead><tr><th>From</th><th>Message</th><th>Received</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    <% messages.forEach(function (m) { %>
+      <tr>
+        <td><strong><%= m.name %></strong><br>
+          <% if (m.email) { %><a href="mailto:<%= m.email %>"><%= m.email %></a><br><% } %>
+          <% if (m.phone) { %><a href="tel:<%= m.phone.replace(/[^+\d]/g, '') %>"><%= m.phone %></a><% } %></td>
+        <td style="white-space:pre-wrap;min-width:240px"><%= m.message %></td>
+        <td class="nowrap"><%= fmtDateTime(m.created_at) %></td>
+        <td><% if (m.is_read) { %><span class="badge">Read</span><% } else { %><%- include('../partials/badge', { status: 'new' }) %><% } %></td>
+        <td class="actions">
+          <form class="inline" method="post" action="/admin/enquiries/messages/<%= m.id %>/read">
+            <%- include('../partials/csrf') %><input type="hidden" name="read" value="<%= m.is_read ? '0' : '1' %>">
+            <button class="btn sm secondary" type="submit"><%= m.is_read ? 'Mark unread' : 'Mark read' %></button>
+          </form>
+          <form class="inline" method="post" action="/admin/enquiries/messages/<%= m.id %>/delete" data-confirm="Delete this message permanently?">
+            <%- include('../partials/csrf') %><button class="btn sm danger" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+<% } %>
+<%- include('../partials/portal-foot') %>

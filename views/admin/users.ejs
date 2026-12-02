@@ -1,0 +1,76 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head">
+  <div><h1>Users</h1><p>All accounts that can sign in. <%= rows.length %> shown.</p></div>
+</div>
+
+<% if (creds) { %>
+<div class="creds">
+  <strong>Login details for <%= creds.name %></strong>
+  <p class="small muted" style="margin:.3rem 0 .6rem">Share these now. The password is shown only once and must be changed at next login.</p>
+  <p style="margin:0">Username: <code><%= creds.username %></code> &nbsp; Temporary password: <code><%= creds.password %></code></p>
+</div>
+<% } %>
+
+<form class="filters" method="get" action="/admin/users">
+  <div class="field grow"><label for="f-q">Search</label><input id="f-q" type="search" name="q" value="<%= filters.q %>" placeholder="Name, username or email"></div>
+  <div class="field"><label for="f-role">Role</label>
+    <select id="f-role" name="role">
+      <option value="">All roles</option>
+      <% [['admin','Administrator'],['bursar','Bursar'],['teacher','Teacher'],['student','Student']].forEach(function (r) { %>
+        <option value="<%= r[0] %>" <%= filters.role === r[0] ? 'selected' : '' %>><%= r[1] %></option>
+      <% }) %>
+    </select></div>
+  <div class="btn-row"><button class="btn" type="submit">Filter</button><a class="btn secondary" href="/admin/users">Reset</a></div>
+</form>
+
+<% if (!rows.length) { %>
+  <div class="empty">No users found.</div>
+<% } else { %>
+<div class="table-wrap"><table>
+  <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Last login</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  <% rows.forEach(function (u) { %>
+    <tr>
+      <td>
+        <% if (u.teacher_id) { %><a href="/admin/teachers/<%= u.teacher_id %>"><%= u.full_name %></a>
+        <% } else if (u.student_id) { %><a href="/admin/students/<%= u.student_id %>"><%= u.full_name %></a>
+        <% } else { %><strong><%= u.full_name %></strong><% } %>
+        <% if (u.id === user.id) { %><span class="badge">You</span><% } %>
+        <br><span class="muted small"><%= u.email || '' %></span>
+      </td>
+      <td><%= u.username %></td>
+      <td style="text-transform:capitalize"><%= u.role %></td>
+      <td class="nowrap"><%= u.last_login ? fmtDateTime(u.last_login) : 'Never' %></td>
+      <td><%- include('../partials/badge', { status: u.active ? 'active' : 'inactive' }) %></td>
+      <td class="actions">
+        <form class="inline" method="post" action="/admin/users/<%= u.id %>/reset-password" data-confirm="Generate a new temporary password for <%= u.full_name %>?">
+          <%- include('../partials/csrf') %><button class="btn sm secondary" type="submit">Reset password</button>
+        </form>
+        <% if (u.id !== user.id) { %>
+        <form class="inline" method="post" action="/admin/users/<%= u.id %>/status" <% if (u.active) { %>data-confirm="Deactivate <%= u.full_name %>'s account?"<% } %>>
+          <%- include('../partials/csrf') %><input type="hidden" name="active" value="<%= u.active ? '0' : '1' %>">
+          <button class="btn sm <%= u.active ? 'danger' : '' %>" type="submit"><%= u.active ? 'Deactivate' : 'Activate' %></button>
+        </form>
+        <% } %>
+      </td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table></div>
+<% } %>
+
+<div class="card mt">
+  <div class="card-head"><h2>Add administrator or bursar</h2></div>
+  <p class="muted small">Teacher and student accounts are created from the Teachers and Students pages.</p>
+  <form method="post" action="/admin/users">
+    <%- include('../partials/csrf') %>
+    <div class="form-grid">
+      <div class="field"><label for="nu-name">Full name *</label><input id="nu-name" type="text" name="full_name" required maxlength="120" autocomplete="off"></div>
+      <div class="field"><label for="nu-email">Email (login) *</label><input id="nu-email" type="email" name="email" required maxlength="120" autocomplete="off"></div>
+      <div class="field"><label for="nu-role">Role *</label>
+        <select id="nu-role" name="role" required><option value="bursar">Bursar</option><option value="admin">Administrator</option></select></div>
+    </div>
+    <button class="btn" type="submit" data-once>Create account</button>
+  </form>
+</div>
+<%- include('../partials/portal-foot') %>

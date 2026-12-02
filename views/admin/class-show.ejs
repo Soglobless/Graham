@@ -1,0 +1,50 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head">
+  <div><h1><%= c.name %></h1><p><%= c.programme_name || 'No programme' %></p></div>
+  <div class="btn-row">
+    <a class="btn secondary" href="/admin/classes">Back</a>
+    <a class="btn" href="/admin/classes/<%= c.id %>/edit">Edit class</a>
+  </div>
+</div>
+<%- include('../partials/class-tabs') %>
+<div class="grid side">
+  <div class="card">
+    <div class="card-head"><h2>Students (<%= students.length %>)</h2></div>
+    <% if (!students.length) { %>
+      <div class="empty">No students in this class yet.</div>
+    <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Student ID</th><th>Name</th><th>Phone</th></tr></thead>
+        <tbody>
+        <% students.forEach(function (s) { %>
+          <tr><td><%= s.student_no %></td><td><a href="/admin/students/<%= s.id %>"><%= s.full_name %></a></td><td><%= s.phone || '-' %></td></tr>
+        <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+  <div>
+    <div class="card" style="margin-bottom:1.1rem">
+      <h3>Details</h3>
+      <dl class="kv">
+        <dt>Schedule</dt><dd><%= c.schedule || '-' %></dd>
+        <dt>Room</dt><dd><%= c.room || '-' %></dd>
+        <dt>Academic year</dt><dd><%= c.academic_year || '-' %></dd>
+        <dt>Status</dt><dd><%- include('../partials/badge', { status: c.active ? 'active' : 'inactive' }) %></dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h3>Teachers &amp; subjects</h3>
+      <% if (!teachers.length) { %>
+        <div class="empty">No teachers assigned.</div>
+      <% } else { %>
+        <% teachers.forEach(function (t) { %>
+          <p style="margin:.3rem 0"><a href="/admin/teachers/<%= t.id %>"><strong><%= t.full_name %></strong></a><br><span class="muted small"><%= t.subjects %></span></p>
+        <% }) %>
+      <% } %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/portal-foot') %>

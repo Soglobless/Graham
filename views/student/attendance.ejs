@@ -1,0 +1,23 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head"><div><h1>My attendance</h1><p>Present and late days count towards your attendance rate.</p></div></div>
+
+<div class="grid c4 mb">
+  <div class="card stat-card stat"><span class="num"><%= pct === null ? '—' : pct + '%' %></span><span class="lbl">Attendance rate</span></div>
+  <div class="card stat-card stat"><span class="num"><%= att.present %></span><span class="lbl">Present</span></div>
+  <div class="card stat-card stat warn"><span class="num"><%= att.late %></span><span class="lbl">Late</span></div>
+  <div class="card stat-card stat bad"><span class="num"><%= att.absent %></span><span class="lbl">Absent (<%= att.excused %> excused)</span></div>
+</div>
+<% if (pct !== null) { %><div class="progress mb" aria-hidden="true"><i style="width:<%= pct %>%"></i></div><% } %>
+
+<div class="card">
+  <h2>Recent records</h2>
+  <% if (!records.length) { %><div class="empty">No attendance recorded yet.</div><% } else { %>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Class</th><th>Status</th><th>Remark</th></tr></thead>
+    <tbody><% records.forEach(function (r) { %>
+      <tr><td class="nowrap"><%= fmtDate(r.date) %></td><td><%= r.class_name %></td><td><%- include('../partials/badge', { status: r.status }) %></td><td><%= r.remark || '' %></td></tr>
+    <% }) %></tbody>
+  </table></div>
+  <% } %>
+</div>
+<%- include('../partials/portal-foot') %>

@@ -1,0 +1,39 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head"><div><h1>Classes &amp; programmes</h1><p>Subjects that can be assigned to teachers and graded.</p></div></div>
+<%- include('../partials/class-tabs') %>
+<div class="grid side">
+  <div>
+    <% if (!subjects.length) { %>
+      <div class="empty">No subjects yet.</div>
+    <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Subject</th><th>Code</th><th>Assignments</th><th></th></tr></thead>
+        <tbody>
+        <% subjects.forEach(function (s) { %>
+          <tr>
+            <td><strong><%= s.name %></strong></td>
+            <td><%= s.code || '-' %></td>
+            <td><%= s.uses %></td>
+            <td class="right">
+              <form class="inline" method="post" action="/admin/classes/subjects/<%= s.id %>/delete" data-confirm="Delete the subject &quot;<%= s.name %>&quot;?">
+                <%- include('../partials/csrf') %>
+                <button class="btn sm danger" type="submit">Delete</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+  <form class="card" method="post" action="/admin/classes/subjects">
+    <%- include('../partials/csrf') %>
+    <h3>Add subject</h3>
+    <div class="field"><label for="name">Subject name</label><input id="name" name="name" type="text" required maxlength="80"></div>
+    <div class="field"><label for="code">Code (optional)</label><input id="code" name="code" type="text" maxlength="12"></div>
+    <button class="btn" type="submit" data-once>Add subject</button>
+  </form>
+</div>
+<%- include('../partials/portal-foot') %>

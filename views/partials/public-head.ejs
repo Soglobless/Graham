@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title ? title + ' · ' : '' %><%= school.school_name %></title>
+  <meta name="description" content="<%= school.tagline %> – <%= school.school_name %>">
+  <meta name="theme-color" content="#0f3d2e">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body>
+<% var _p = currentPath || '/'; var _on = function (h) { return h === '/' ? _p === '/' : (_p === h || _p.indexOf(h + '/') === 0); }; %>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label="<%= school.school_name %> home">
+      <%- include('logo') %>
+      <span><b><%= school.school_name %></b><small>Remedial School</small></span>
+    </a>
+    <button class="nav-toggle" type="button" data-toggle-nav aria-label="Menu" aria-expanded="false"><%- icon('menu', 22) %></button>
+    <nav class="site-nav" aria-label="Main">
+      <a href="/" class="<%= _on('/') ? 'active' : '' %>">Home</a>
+      <a href="/about" class="<%= _on('/about') ? 'active' : '' %>">About</a>
+      <a href="/programmes" class="<%= _on('/programmes') ? 'active' : '' %>">Programmes</a>
+      <a href="/teachers" class="<%= _on('/teachers') ? 'active' : '' %>">Teachers</a>
+      <a href="/gallery" class="<%= _on('/gallery') ? 'active' : '' %>">Gallery</a>
+      <a href="/contact" class="<%= _on('/contact') ? 'active' : '' %>">Contact</a>
+      <% if (user) { %>
+        <a href="<%= user.role === 'student' ? '/student' : user.role === 'teacher' ? '/teacher' : '/admin' %>" class="<%= _on('/login') ? 'active' : '' %>">My portal</a>
+      <% } else { %>
+        <a href="/login" class="<%= _on('/login') ? 'active' : '' %>">Login</a>
+      <% } %>
+      <a class="btn sm" href="/enroll">Enroll Now</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<% if (flash && flash.length) { %><div class="wrap" style="padding-top:1rem"><%- include('flash') %></div><% } %>

@@ -1,0 +1,15 @@
+<%- include('../partials/public-head') %>
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1>Reset your password</h1>
+    <p class="muted small">Enter your username or email address. If we have an email address for your account, we will send you a link to choose a new password.</p>
+    <form method="post" action="/forgot">
+      <%- include('../partials/csrf') %>
+      <div class="field"><label for="identifier">Username or email</label><input id="identifier" name="identifier" type="text" required autofocus></div>
+      <button class="btn block" type="submit" data-once>Send reset link</button>
+    </form>
+    <p class="small muted mt">Students without an email address on file should ask the school office to reset their password.</p>
+    <p class="center small"><a href="/login">&larr; Back to login</a></p>
+  </div>
+</div>
+<%- include('../partials/public-foot') %>

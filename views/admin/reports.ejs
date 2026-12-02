@@ -1,0 +1,12 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head"><div><h1>Reports</h1><p>Choose a report, filter it, then print or download it as CSV.</p></div></div>
+<div class="grid c3">
+  <% reports.forEach(function (r) { %>
+    <a class="card" href="/admin/reports/<%= r.key %>" style="color:inherit;text-decoration:none">
+      <h3><%= r.title %></h3>
+      <p class="muted" style="margin:0 0 .8rem"><%= r.description %></p>
+      <span class="btn sm secondary">Open report</span>
+    </a>
+  <% }) %>
+</div>
+<%- include('../partials/portal-foot') %>

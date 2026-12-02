@@ -1,0 +1,29 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head"><div><h1>My results</h1><p>Scores and grades for every assessment.</p></div>
+  <button class="btn secondary" type="button" data-print><%- icon('print', 16) %> Print</button></div>
+
+<% if (!groups.length) { %><div class="empty">No results have been published yet.</div><% } else { %>
+<% groups.forEach(function (g) { %>
+<div class="card mb">
+  <div class="card-head"><h2><%= g.key %></h2><span>Average: <strong><%= g.avg %>%</strong> <span class="badge dark"><%= g.avgGrade %></span></span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Subject</th><th>Assessment</th><th class="num">Score</th><th class="num">%</th><th>Grade</th><th>Remark</th></tr></thead>
+    <tbody>
+    <% g.rows.forEach(function (r) { var gr = gradeFor(r.score, r.max_score); %>
+      <tr><td><strong><%= r.subject %></strong></td><td><%= r.assessment %></td><td class="num"><%= r.score %> / <%= r.max_score %></td>
+        <td class="num"><%= gr.pct %></td><td><span class="badge dark"><%= gr.grade %></span> <span class="muted small"><%= gr.label %></span></td><td><%= r.remark || '' %></td></tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+</div>
+<% }) %>
+<% } %>
+
+<div class="card">
+  <h3>Grade key</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Score from</th><th>Grade</th><th>Meaning</th></tr></thead>
+    <tbody><% scale.forEach(function (s) { %><tr><td><%= s[0] %>%</td><td><strong><%= s[1] %></strong></td><td><%= s[2] %></td></tr><% }) %></tbody>
+  </table></div>
+</div>
+<%- include('../partials/portal-foot') %>

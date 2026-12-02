@@ -1,0 +1,1 @@
+<% if (school.logo) { %><img class="logo-img" src="/media/logo/<%= encodeURIComponent(school.logo) %>" alt=""><% } else { %><span class="mark" aria-hidden="true"><%= (school.school_name || 'G').charAt(0) %></span><% } %>

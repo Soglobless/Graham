@@ -1,0 +1,56 @@
+<%- include('../partials/portal-head') %>
+<% var attTotal = att.present + att.absent + att.late + att.excused; %>
+<div class="page-head">
+  <div class="profile-top">
+    <img class="avatar lg" src="<%= photoUrl('student', s.photo) %>" alt="Photo of <%= s.full_name %>">
+    <div><h1><%= s.full_name %></h1><p><%= s.student_no %> · <%= s.class_name || 'No class' %></p></div>
+  </div>
+  <a class="btn secondary" href="/teacher/students">&larr; Students</a>
+</div>
+
+<div class="grid side">
+  <div class="card">
+    <h2>Results (my subjects)</h2>
+    <% if (!results.length) { %><div class="empty">No results recorded yet.</div><% } else { %>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Year / Term</th><th>Subject</th><th>Assessment</th><th class="num">Score</th><th>Grade</th><th>Remark</th></tr></thead>
+      <tbody>
+      <% results.forEach(function (r) { var g = gradeFor(r.score, r.max_score); %>
+        <tr>
+          <td><%= r.academic_year %> · <%= r.term %></td><td><%= r.subject %></td><td><%= r.assessment %></td>
+          <td class="num"><%= r.score %> / <%= r.max_score %></td>
+          <td><span class="badge dark"><%= g.grade %></span> <span class="muted small"><%= g.pct %>%</span></td>
+          <td><%= r.remark || '' %></td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table></div>
+    <% } %>
+  </div>
+  <div>
+    <div class="card mb">
+      <h2>Details</h2>
+      <dl class="kv" style="grid-template-columns:110px 1fr">
+        <dt>Gender</dt><dd><%= s.gender || '—' %></dd>
+        <dt>Date of birth</dt><dd><%= fmtDate(s.dob) %></dd>
+        <dt>Phone</dt><dd><%= s.phone || '—' %></dd>
+        <dt>Guardian</dt><dd><%= s.guardian_name || '—' %><% if (s.guardian_relationship) { %> (<%= s.guardian_relationship %>)<% } %></dd>
+        <dt>Guardian phone</dt><dd><%= s.guardian_phone || '—' %></dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h2>Attendance</h2>
+      <% if (!attTotal) { %><p class="muted">No attendance recorded.</p><% } else { %>
+      <dl class="kv" style="grid-template-columns:110px 1fr">
+        <dt>Present</dt><dd><%= att.present %></dd>
+        <dt>Late</dt><dd><%= att.late %></dd>
+        <dt>Absent</dt><dd><%= att.absent %></dd>
+        <dt>Excused</dt><dd><%= att.excused %></dd>
+      </dl>
+      <div class="progress mt" aria-hidden="true"><i style="width:<%= Math.round(((att.present + att.late) / attTotal) * 100) %>%"></i></div>
+      <p class="muted small"><%= Math.round(((att.present + att.late) / attTotal) * 100) %>% attendance over <%= attTotal %> day(s)</p>
+      <% } %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/portal-foot') %>

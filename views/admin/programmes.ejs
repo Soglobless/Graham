@@ -1,0 +1,29 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head">
+  <div><h1>Classes &amp; programmes</h1><p>Courses offered by the school and their standard fees.</p></div>
+  <a class="btn" href="/admin/classes/programmes/new"><%- icon('plus', 16) %> Add programme</a>
+</div>
+<%- include('../partials/class-tabs') %>
+<% if (!programmes.length) { %>
+  <div class="empty">No programmes yet. Add your first programme to get started.</div>
+<% } else { %>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Programme</th><th>Duration</th><th class="right">Registration</th><th class="right">Tuition</th><th class="right">Exam</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    <% programmes.forEach(function (p) { %>
+      <tr>
+        <td><strong><%= p.name %></strong><% if (p.description) { %><br><span class="muted small"><%= p.description.length > 80 ? p.description.slice(0, 80) + '…' : p.description %></span><% } %></td>
+        <td><%= p.duration || '-' %></td>
+        <td class="right"><%= ghs(p.registration_fee) %></td>
+        <td class="right"><%= ghs(p.tuition_fee) %></td>
+        <td class="right"><%= ghs(p.exam_fee) %></td>
+        <td><%- include('../partials/badge', { status: p.active ? 'active' : 'inactive' }) %></td>
+        <td class="right"><a class="btn sm secondary" href="/admin/classes/programmes/<%= p.id %>/edit">Edit</a></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } %>
+<%- include('../partials/portal-foot') %>

@@ -1,0 +1,42 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head"><div><h1><%= c ? 'Edit class' : 'Add class' %></h1></div></div>
+<%- include('../partials/class-tabs') %>
+<form class="card" method="post" action="<%= c ? '/admin/classes/' + c.id : '/admin/classes' %>">
+  <%- include('../partials/csrf') %>
+  <div class="form-grid">
+    <div class="field">
+      <label for="name">Class name</label>
+      <input id="name" name="name" type="text" required maxlength="100" value="<%= form.name || '' %>">
+    </div>
+    <div class="field">
+      <label for="programme_id">Programme</label>
+      <select id="programme_id" name="programme_id">
+        <option value="">- None -</option>
+        <% programmes.forEach(function (p) { %>
+          <option value="<%= p.id %>" <%= String(form.programme_id) === String(p.id) ? 'selected' : '' %>><%= p.name %><%= p.active ? '' : ' (inactive)' %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="field">
+      <label for="schedule">Schedule</label>
+      <input id="schedule" name="schedule" type="text" maxlength="150" placeholder="e.g. Mon-Fri, 4:00pm - 6:00pm" value="<%= form.schedule || '' %>">
+    </div>
+    <div class="field">
+      <label for="room">Room</label>
+      <input id="room" name="room" type="text" maxlength="60" value="<%= form.room || '' %>">
+    </div>
+    <div class="field">
+      <label for="academic_year">Academic year</label>
+      <input id="academic_year" name="academic_year" type="text" maxlength="20" placeholder="2025/2026" value="<%= form.academic_year || '' %>">
+    </div>
+    <div class="field">
+      <label class="label">Status</label>
+      <label class="check"><input type="checkbox" name="active" value="1" <%= String(form.active) === '1' ? 'checked' : '' %>> Active</label>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="btn" type="submit" data-once>Save class</button>
+    <a class="btn secondary" href="<%= c ? '/admin/classes/' + c.id : '/admin/classes' %>">Cancel</a>
+  </div>
+</form>
+<%- include('../partials/portal-foot') %>

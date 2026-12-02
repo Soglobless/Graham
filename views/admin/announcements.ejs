@@ -1,0 +1,43 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head"><div><h1>Announcements</h1><p>Messages shown on student and teacher dashboards.</p></div></div>
+<div class="grid side">
+  <div>
+    <% if (!rows.length) { %>
+      <div class="empty">No announcements yet.</div>
+    <% } else { %>
+      <% rows.forEach(function (a) { %>
+        <article class="card" style="margin-bottom:1rem">
+          <div class="card-head">
+            <h3><%= a.title %></h3>
+            <form class="inline" method="post" action="/admin/announcements/<%= a.id %>/delete" data-confirm="Delete this announcement?">
+              <%- include('../partials/csrf') %>
+              <button class="btn sm danger" type="submit">Delete</button>
+            </form>
+          </div>
+          <p style="white-space:pre-line"><%= a.body %></p>
+          <p class="muted small" style="margin:0">
+            <span class="badge info"><%= a.audience === 'all' ? 'Everyone' : a.audience === 'students' ? 'Students' : 'Teachers' %></span>
+            <% if (a.class_name) { %><span class="badge"><%= a.class_name %></span><% } %>
+            <%= fmtDateTime(a.created_at) %>
+          </p>
+        </article>
+      <% }) %>
+    <% } %>
+  </div>
+  <form class="card" method="post" action="/admin/announcements">
+    <%- include('../partials/csrf') %>
+    <h3>New announcement</h3>
+    <div class="field"><label for="title">Title</label><input id="title" name="title" type="text" required maxlength="150"></div>
+    <div class="field"><label for="body">Message</label><textarea id="body" name="body" rows="5" required maxlength="3000"></textarea></div>
+    <div class="field"><label for="audience">Audience</label>
+      <select id="audience" name="audience">
+        <option value="all">Everyone</option><option value="students">Students</option><option value="teachers">Teachers</option>
+      </select></div>
+    <div class="field"><label for="class_id">Class (optional)</label>
+      <select id="class_id" name="class_id"><option value="">All classes</option>
+        <% classes.forEach(function (c) { %><option value="<%= c.id %>"><%= c.name %></option><% }) %>
+      </select></div>
+    <button class="btn" type="submit" data-once>Publish</button>
+  </form>
+</div>
+<%- include('../partials/portal-foot') %>

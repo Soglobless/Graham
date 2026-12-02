@@ -1,0 +1,54 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head">
+  <div><h1>Welcome, <%= user.full_name %></h1><p>Today is <%= fmtDate(today) %>.</p></div>
+  <div class="quick">
+    <a class="btn" href="/teacher/attendance"><%- icon('attendance', 16) %> Mark attendance</a>
+    <a class="btn secondary" href="/teacher/results">Enter results</a>
+    <a class="btn secondary" href="/teacher/materials">Upload material</a>
+  </div>
+</div>
+
+<div class="grid c3 mb">
+  <div class="card stat-card stat"><span class="num"><%= classes.length %></span><span class="lbl">My classes</span></div>
+  <div class="card stat-card stat"><span class="num"><%= studentCount %></span><span class="lbl">Students</span></div>
+  <div class="card stat-card stat"><span class="num"><%= subjectCount %></span><span class="lbl">Subjects taught</span></div>
+</div>
+
+<div class="grid side">
+  <div class="card">
+    <div class="card-head"><h2>My classes</h2><a class="btn sm secondary" href="/teacher/classes">All classes</a></div>
+    <% if (!classes.length) { %>
+      <div class="empty">You have not been assigned to any class yet. Please contact the school office.</div>
+    <% } else { %>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Class</th><th>Programme</th><th class="num">Students</th><th>Today's attendance</th><th></th></tr></thead>
+      <tbody>
+      <% classes.forEach(function (c) { %>
+        <tr>
+          <td><a href="/teacher/classes/<%= c.id %>"><strong><%= c.name %></strong></a></td>
+          <td><%= c.programme_name || '—' %></td>
+          <td class="num"><%= c.student_count %></td>
+          <td><% if (marked.has(c.id)) { %><%- include('../partials/badge', { status: 'success' }) %><% } else { %><%- include('../partials/badge', { status: 'pending' }) %><% } %>
+            <span class="muted small"><%= marked.has(c.id) ? 'Marked' : 'Not marked' %></span></td>
+          <td class="actions"><a class="btn sm" href="/teacher/attendance?class_id=<%= c.id %>">Mark</a></td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table></div>
+    <% } %>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Announcements</h2></div>
+    <% if (!announcements.length) { %>
+      <div class="empty">No announcements.</div>
+    <% } else { announcements.forEach(function (a) { %>
+      <div class="mb">
+        <strong><%= a.title %></strong>
+        <div class="muted small"><%= fmtDate(a.created_at) %></div>
+        <p class="mt0"><%= a.body %></p>
+      </div>
+    <% }) } %>
+  </div>
+</div>
+<%- include('../partials/portal-foot') %>

@@ -1,0 +1,52 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head">
+  <div><h1>Payments</h1><p>All fee payments, online and recorded at the office.</p></div>
+  <a class="btn" href="/admin/payments/new"><%- icon('plus', 16) %> Register payment</a>
+</div>
+<form class="filters" method="get" action="/admin/payments" role="search">
+  <div class="field grow"><label for="q">Search</label><input id="q" type="search" name="q" value="<%= filters.q %>" placeholder="Student, ID, receipt, reference"></div>
+  <div class="field"><label for="status">Status</label>
+    <select id="status" name="status"><option value="">All</option>
+      <% ['success', 'pending', 'failed'].forEach(function (s) { %><option value="<%= s %>" <%= filters.status === s ? 'selected' : '' %>><%= s.charAt(0).toUpperCase() + s.slice(1) %></option><% }) %>
+    </select></div>
+  <div class="field"><label for="category">Type</label>
+    <select id="category" name="category"><option value="">All</option>
+      <% Object.keys(CATEGORY_LABEL).forEach(function (k) { %><option value="<%= k %>" <%= filters.category === k ? 'selected' : '' %>><%= CATEGORY_LABEL[k] %></option><% }) %>
+    </select></div>
+  <div class="field"><label for="method">Method</label>
+    <select id="method" name="method"><option value="">All</option>
+      <% METHODS.forEach(function (m) { %><option value="<%= m %>" <%= filters.method === m ? 'selected' : '' %>><%= m %></option><% }) %>
+    </select></div>
+  <div class="field"><label for="from">From</label><input id="from" type="date" name="from" value="<%= filters.from %>"></div>
+  <div class="field"><label for="to">To</label><input id="to" type="date" name="to" value="<%= filters.to %>"></div>
+  <div class="btn-row"><button class="btn" type="submit">Filter</button><a class="btn secondary" href="/admin/payments">Reset</a></div>
+</form>
+<div class="card stat stat-card" style="margin-bottom:1rem">
+  <span class="num"><%= ghs(sum) %></span>
+  <span class="lbl">Successful payments in this view (<%= pg.total %> record<%= pg.total === 1 ? '' : 's' %> listed)</span>
+</div>
+<% if (!rows.length) { %>
+  <div class="empty">No payments found.</div>
+<% } else { %>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Date</th><th>Student</th><th>Type</th><th>Method</th><th class="right">Amount</th><th>Status</th><th>Receipt</th><th></th></tr></thead>
+    <tbody>
+    <% rows.forEach(function (p) { %>
+      <tr>
+        <td><%= fmtDate(p.paid_at || p.created_at) %></td>
+        <td><strong><%= p.full_name %></strong><br><span class="muted small"><%= p.student_no %></span></td>
+        <td><%= CATEGORY_LABEL[p.category] || p.category %></td>
+        <td><%= p.method %></td>
+        <td class="right"><%= ghs(p.amount) %></td>
+        <td><%- include('../partials/badge', { status: p.status }) %></td>
+        <td><% if (p.receipt_no) { %><a href="/receipts/<%= encodeURIComponent(p.receipt_no) %>"><%= p.receipt_no %></a><% } else { %>-<% } %></td>
+        <td class="right"><a class="btn sm secondary" href="/admin/payments/<%= p.id %>">Details</a></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('../partials/pagination', { pg }) %>
+<% } %>
+<%- include('../partials/portal-foot') %>

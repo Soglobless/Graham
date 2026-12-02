@@ -1,0 +1,75 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head">
+  <div>
+    <h1>Search</h1>
+    <p><% if (query) { %>Results for &ldquo;<%= query %>&rdquo;<% } else { %>Search students, teachers, classes, payments and receipts.<% } %></p>
+  </div>
+</div>
+
+<form class="filters" action="/admin/search" method="get" role="search">
+  <div class="field grow"><label for="sq">Search</label><input id="sq" type="search" name="q" value="<%= query %>" placeholder="Name, student number, receipt or reference" minlength="2" required></div>
+  <div class="btn-row"><button class="btn" type="submit"><%- icon('search', 16) %> Search</button></div>
+</form>
+
+<% var _total = out.students.length + out.teachers.length + out.classes.length + out.payments.length; %>
+<% if (query && query.length < 2) { %>
+  <div class="empty">Type at least 2 characters to search.</div>
+<% } else if (query && !_total) { %>
+  <div class="empty">Nothing found for &ldquo;<%= query %>&rdquo;.</div>
+<% } %>
+
+<% if (out.students.length) { %>
+<div class="card mb">
+  <div class="card-head"><h2>Students (<%= out.students.length %>)</h2></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Student</th><th>No.</th><th>Class</th><th>Phone</th></tr></thead>
+    <tbody><% out.students.forEach(function (s) { %>
+      <tr><td><a href="/admin/students/<%= s.id %>"><%= s.full_name %></a></td><td><%= s.student_no %></td><td><%= s.class_name || '—' %></td><td><%= s.phone || '—' %></td></tr>
+    <% }) %></tbody>
+  </table></div>
+</div>
+<% } %>
+
+<% if (out.teachers.length) { %>
+<div class="card mb">
+  <div class="card-head"><h2>Teachers (<%= out.teachers.length %>)</h2></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Teacher</th><th>Subjects</th><th>Email</th></tr></thead>
+    <tbody><% out.teachers.forEach(function (t) { %>
+      <tr><td><a href="/admin/teachers/<%= t.id %>"><%= t.full_name %></a></td><td><%= t.subject_summary || '—' %></td><td><%= t.email || '—' %></td></tr>
+    <% }) %></tbody>
+  </table></div>
+</div>
+<% } %>
+
+<% if (out.classes.length) { %>
+<div class="card mb">
+  <div class="card-head"><h2>Classes (<%= out.classes.length %>)</h2></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Class</th><th>Schedule</th></tr></thead>
+    <tbody><% out.classes.forEach(function (c) { %>
+      <tr><td><a href="/admin/classes/<%= c.id %>"><%= c.name %></a></td><td><%= c.schedule || '—' %></td></tr>
+    <% }) %></tbody>
+  </table></div>
+</div>
+<% } %>
+
+<% if (out.payments.length) { %>
+<div class="card mb">
+  <div class="card-head"><h2>Payments &amp; receipts (<%= out.payments.length %>)</h2></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Student</th><th>Reference</th><th>Category</th><th>Status</th><th class="num">Amount</th><th>Receipt</th></tr></thead>
+    <tbody><% out.payments.forEach(function (p) { %>
+      <tr>
+        <td><a href="/admin/payments/<%= p.id %>"><%= p.full_name %></a><br><span class="muted small"><%= p.student_no %></span></td>
+        <td><%= p.reference %></td>
+        <td><%= CATEGORY_LABEL[p.category] || p.category %></td>
+        <td><%- include('../partials/badge', { status: p.status }) %></td>
+        <td class="num"><%= ghs(p.amount) %></td>
+        <td><% if (p.receipt_no) { %><a href="/receipts/<%= encodeURIComponent(p.receipt_no) %>"><%= p.receipt_no %></a><% } else { %>—<% } %></td>
+      </tr>
+    <% }) %></tbody>
+  </table></div>
+</div>
+<% } %>
+<%- include('../partials/portal-foot') %>

@@ -1,0 +1,26 @@
+<%- include('../partials/portal-head') %>
+<div style="max-width:480px;margin:1rem auto">
+  <div class="flash error center" role="alert" style="font-weight:700;letter-spacing:.03em">TEST MODE - no real money is charged</div>
+  <div class="card">
+    <h2 class="center">Secure checkout (test)</h2>
+    <dl class="kv" style="grid-template-columns:110px 1fr" >
+      <dt>Reference</dt><dd><code><%= p.reference %></code></dd>
+      <dt>Description</dt><dd><%= p.description %></dd>
+      <dt>Amount</dt><dd><strong style="font-size:1.25rem"><%= ghs(p.amount) %></strong></dd>
+    </dl>
+    <form method="post" action="/pay/test-gateway/<%= encodeURIComponent(p.reference) %>" class="mt">
+      <%- include('../partials/csrf') %>
+      <fieldset>
+        <legend>Pay with</legend>
+        <div class="field"><label class="check"><input type="radio" name="method" value="momo" checked> Mobile Money (MTN, Vodafone, AirtelTigo)</label></div>
+        <div class="field"><label class="check"><input type="radio" name="method" value="card"> Card (Visa / Mastercard)</label></div>
+      </fieldset>
+      <div class="btn-row">
+        <button class="btn" type="submit" name="outcome" value="success">Simulate successful payment</button>
+        <button class="btn danger" type="submit" name="outcome" value="failed">Simulate failed payment</button>
+      </div>
+    </form>
+    <p class="muted small mt"><a href="/student/fees">&larr; Back to fees</a></p>
+  </div>
+</div>
+<%- include('../partials/portal-foot') %>

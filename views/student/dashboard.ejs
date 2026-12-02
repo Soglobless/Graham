@@ -1,0 +1,38 @@
+<%- include('../partials/portal-head') %>
+<div class="card mb">
+  <div class="profile-top">
+    <img class="avatar xl" src="<%= photoUrl('student', student.photo) %>" alt="Photo of <%= student.full_name %>">
+    <div>
+      <h1 style="margin-bottom:.2rem"><%= student.full_name %></h1>
+      <p class="muted" style="margin:0">Student ID: <strong><%= student.student_no %></strong></p>
+      <p class="muted" style="margin:0"><%= student.programme_name || 'No programme' %> · <%= student.class_name || 'No class yet' %></p>
+      <p style="margin:.5rem 0 0">Fees: <%- include('../partials/badge', { status: fees.status }) %></p>
+    </div>
+  </div>
+</div>
+
+<div class="grid c4 mb">
+  <div class="card stat-card stat"><span class="num"><%= avg === null ? '—' : avg + '%' %></span><span class="lbl">Average score<%= avgGrade ? ' (' + avgGrade + ')' : '' %></span></div>
+  <div class="card stat-card stat"><span class="num"><%= resultCount %></span><span class="lbl">Results recorded</span></div>
+  <div class="card stat-card stat <%= attPct !== null && attPct < 75 ? 'warn' : '' %>"><span class="num"><%= attPct === null ? '—' : attPct + '%' %></span><span class="lbl">Attendance</span></div>
+  <div class="card stat-card stat <%= fees.balance > 0 ? 'bad' : '' %>"><span class="num"><%= ghs(fees.balance) %></span><span class="lbl">Fee balance</span></div>
+</div>
+
+<div class="grid side">
+  <div class="card">
+    <div class="card-head"><h2>Latest announcements</h2><a class="btn sm secondary" href="/student/announcements">View all</a></div>
+    <% if (!announcements.length) { %><div class="empty">No announcements.</div><% } else { announcements.forEach(function (a) { %>
+      <div class="mb"><strong><%= a.title %></strong><div class="muted small"><%= fmtDate(a.created_at) %></div><p class="mt0"><%= a.body %></p></div>
+    <% }) } %>
+  </div>
+  <div class="card">
+    <h2>Quick links</h2>
+    <div class="quick">
+      <a class="btn secondary" href="/student/results">My results</a>
+      <a class="btn secondary" href="/student/attendance">Attendance</a>
+      <a class="btn secondary" href="/student/subjects">Subjects &amp; materials</a>
+      <a class="btn" href="/student/fees">Fees &amp; payment</a>
+    </div>
+  </div>
+</div>
+<%- include('../partials/portal-foot') %>

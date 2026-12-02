@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 520" role="img" aria-label="Students studying together">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14513c"/><stop offset="1" stop-color="#082a1f"/></linearGradient>
+  </defs>
+  <rect width="600" height="520" fill="url(#bg)"/>
+  <circle cx="480" cy="90" r="120" fill="#a7e3b5" opacity=".08"/>
+  <circle cx="90" cy="450" r="150" fill="#a7e3b5" opacity=".06"/>
+  <!-- rising bars -->
+  <g fill="#a7e3b5">
+    <rect x="70" y="330" width="34" height="90" rx="6" opacity=".35"/>
+    <rect x="116" y="290" width="34" height="130" rx="6" opacity=".5"/>
+    <rect x="162" y="240" width="34" height="180" rx="6" opacity=".7"/>
+    <rect x="208" y="190" width="34" height="230" rx="6"/>
+  </g>
+  <path d="M60 205 L130 170 L190 135 L240 100" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+  <path d="M240 100 l-22 2 m22 -2 l-4 22" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/>
+  <!-- open book -->
+  <g transform="translate(290 250)">
+    <path d="M0 40 C60 10 130 10 190 40 L190 190 C130 160 60 160 0 190 Z" fill="#fff"/>
+    <path d="M190 40 C250 10 320 10 380 40 L380 190 C320 160 250 160 190 190 Z" fill="#e8f6ed"/>
+    <path d="M190 40 L190 190" stroke="#14513c" stroke-width="4"/>
+    <g stroke="#14513c" stroke-width="5" stroke-linecap="round" opacity=".55">
+      <path d="M30 70 C70 55 120 55 165 72"/><path d="M30 100 C70 85 120 85 165 102"/><path d="M30 130 C70 115 120 115 165 132"/>
+      <path d="M215 72 C260 55 310 55 350 70"/><path d="M215 102 C260 85 310 85 350 100"/><path d="M215 132 C260 115 310 115 350 130"/>
+    </g>
+  </g>
+  <!-- graduation cap -->
+  <g transform="translate(395 110)">
+    <path d="M0 40 L90 0 L180 40 L90 80 Z" fill="#0b0f0d"/>
+    <path d="M40 62 V110 C40 130 140 130 140 110 V62 L90 84 Z" fill="#0b0f0d" opacity=".9"/>
+    <path d="M168 46 V100" stroke="#a7e3b5" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="168" cy="104" r="8" fill="#a7e3b5"/>
+  </g>
+  <rect x="290" y="470" width="300" height="8" rx="4" fill="#a7e3b5" opacity=".6"/>
+</svg>

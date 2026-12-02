@@ -1,0 +1,176 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head">
+  <div><h1><%= s.full_name %></h1><p><%= s.student_no %><%= s.class_name ? ' · ' + s.class_name : '' %></p></div>
+  <div class="btn-row">
+    <a class="btn secondary" href="/admin/students">&larr; Students</a>
+    <a class="btn light" href="/admin/payments/new?student=<%= encodeURIComponent(s.student_no) %>"><%- icon('payments', 16) %> Register payment</a>
+    <% if (canEdit) { %><a class="btn" href="/admin/students/<%= s.id %>/edit">Edit</a><% } %>
+    <a class="btn secondary" href="#" data-print><%- icon('print', 16) %> Print</a>
+  </div>
+</div>
+
+<% if (creds) { %>
+<div class="creds">
+  <strong>Login details for <%= creds.name %></strong>
+  <p class="small muted" style="margin:.3rem 0 .6rem">Write these down or print this page now. The password is shown only once and must be changed at first login.</p>
+  <p style="margin:0">Username: <code><%= creds.username %></code> &nbsp; Temporary password: <code><%= creds.password %></code></p>
+</div>
+<% } %>
+
+<div class="grid side mb">
+  <div class="card">
+    <div class="profile-top">
+      <img class="avatar xl" src="<%= photoUrl('student', s.photo) %>" alt="Photo of <%= s.full_name %>">
+      <div>
+        <h2 style="margin-bottom:.3rem"><%= s.full_name %></h2>
+        <div class="btn-row" style="margin-bottom:.5rem">
+          <%- include('../partials/badge', { status: s.active ? 'active' : 'inactive' }) %>
+          <%- include('../partials/badge', { status: fees.status }) %>
+        </div>
+        <span class="muted"><%= s.student_no %></span>
+      </div>
+    </div>
+    <dl class="kv mt">
+      <dt>Class</dt><dd><%= s.class_name || '—' %><%= s.programme_name ? ' (' + s.programme_name + ')' : '' %></dd>
+      <% if (s.schedule) { %><dt>Schedule</dt><dd><%= s.schedule %></dd><% } %>
+      <dt>Date of birth</dt><dd><%= fmtDate(s.dob) %></dd>
+      <dt>Gender</dt><dd><%= s.gender || '—' %></dd>
+      <dt>Phone</dt><dd><%= s.phone || '—' %></dd>
+      <dt>Email</dt><dd><%= s.email || '—' %></dd>
+      <dt>Address</dt><dd><%= s.address || '—' %></dd>
+      <dt>Registered</dt><dd><%= fmtDate(s.registered_at) %></dd>
+      <dt>Last login</dt><dd><%= s.last_login ? fmtDateTime(s.last_login) : 'Never' %></dd>
+    </dl>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h3>Parent / guardian</h3>
+      <dl class="kv">
+        <dt>Name</dt><dd><%= s.guardian_name || '—' %></dd>
+        <dt>Relationship</dt><dd><%= s.guardian_relationship || '—' %></dd>
+        <dt>Phone</dt><dd><%= s.guardian_phone || '—' %></dd>
+        <dt>Email</dt><dd><%= s.guardian_email || '—' %></dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h3>Attendance</h3>
+      <% var _at = attendance.present + attendance.absent + attendance.late + attendance.excused; %>
+      <% if (!_at) { %><p class="muted">No attendance recorded yet.</p><% } else { %>
+      <dl class="kv">
+        <dt>Present</dt><dd><%= attendance.present %></dd>
+        <dt>Late</dt><dd><%= attendance.late %></dd>
+        <dt>Excused</dt><dd><%= attendance.excused %></dd>
+        <dt>Absent</dt><dd><%= attendance.absent %></dd>
+        <dt>Attendance rate</dt><dd><%= Math.round((attendance.present + attendance.late + attendance.excused) / _at * 100) %>%</dd>
+      </dl>
+      <% } %>
+    </div>
+    <% if (canEdit && s.user_id) { %>
+    <div class="card">
+      <h3>Account</h3>
+      <p class="small muted">Username: <strong><%= s.username %></strong></p>
+      <div class="btn-row">
+        <form class="inline" method="post" action="/admin/students/<%= s.id %>/reset-password" data-confirm="Generate a new temporary password for this student? The old password will stop working.">
+          <%- include('../partials/csrf') %><button class="btn sm secondary" type="submit">Reset password</button>
+        </form>
+        <form class="inline" method="post" action="/admin/students/<%= s.id %>/status" <% if (s.active) { %>data-confirm="Deactivate this student's account?"<% } %>>
+          <%- include('../partials/csrf') %><input type="hidden" name="active" value="<%= s.active ? '0' : '1' %>">
+          <button class="btn sm <%= s.active ? 'danger' : '' %>" type="submit"><%= s.active ? 'Deactivate account' : 'Activate account' %></button>
+        </form>
+      </div>
+    </div>
+    <% } %>
+  </div>
+</div>
+
+<div class="card mb">
+  <div class="card-head"><h2>Fee summary</h2></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Category</th><th class="num">Charged</th><th class="num">Paid</th><th class="num">Balance</th></tr></thead>
+    <tbody>
+      <% fees.rows.forEach(function (r) { %>
+        <tr><td><%= CATEGORY_LABEL[r.category] || r.category %></td><td class="num"><%= ghs(r.charged) %></td><td class="num"><%= ghs(r.paid) %></td><td class="num"><%= ghs(r.balance) %></td></tr>
+      <% }) %>
+    </tbody>
+    <tfoot><tr><td>Total</td><td class="num"><%= ghs(fees.charged) %></td><td class="num"><%= ghs(fees.paid) %></td><td class="num"><%= ghs(fees.balance) %></td></tr></tfoot>
+  </table></div>
+</div>
+
+<div class="card mb">
+  <div class="card-head"><h2>Charges</h2></div>
+  <% if (!charges.length) { %><div class="empty">No charges have been added for this student.</div><% } else { %>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Description</th><th>Category</th><th>Term</th><th>Added</th><th class="num">Amount</th><% if (canEdit) { %><th></th><% } %></tr></thead>
+    <tbody>
+    <% charges.forEach(function (c) { %>
+      <tr>
+        <td><%= c.description %></td><td><%= CATEGORY_LABEL[c.category] || c.category %></td>
+        <td><%= [c.term, c.academic_year].filter(Boolean).join(' ') || '—' %></td><td class="nowrap"><%= fmtDate(c.created_at) %></td>
+        <td class="num"><%= ghs(c.amount) %></td>
+        <% if (canEdit) { %><td class="actions">
+          <form class="inline" method="post" action="/admin/students/<%= s.id %>/charges/<%= c.id %>/delete" data-confirm="Remove this charge?">
+            <%- include('../partials/csrf') %><button class="btn sm danger" type="submit">Remove</button>
+          </form></td><% } %>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+  <% if (canEdit) { %>
+  <form class="mt" method="post" action="/admin/students/<%= s.id %>/charges">
+    <%- include('../partials/csrf') %>
+    <h3>Add a charge</h3>
+    <div class="form-grid">
+      <div class="field"><label for="ch-cat">Category *</label>
+        <select id="ch-cat" name="category" required>
+          <% Object.keys(CATEGORY_LABEL).forEach(function (k) { %><option value="<%= k %>"><%= CATEGORY_LABEL[k] %></option><% }) %>
+        </select></div>
+      <div class="field"><label for="ch-amt">Amount (GH₵) *</label><input id="ch-amt" type="number" name="amount" min="0.01" step="0.01" inputmode="decimal" required></div>
+      <div class="field full"><label for="ch-desc">Description *</label><input id="ch-desc" type="text" name="description" maxlength="150" required placeholder="e.g. Mock examination fee"></div>
+    </div>
+    <button class="btn" type="submit" data-once>Add charge</button>
+  </form>
+  <% } %>
+</div>
+
+<div class="card mb">
+  <div class="card-head"><h2>Payment history</h2></div>
+  <% if (!payments.length) { %><div class="empty">No payments yet.</div><% } else { %>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Reference</th><th>Category</th><th>Method</th><th>Status</th><th class="num">Amount</th><th>Receipt</th></tr></thead>
+    <tbody>
+    <% payments.forEach(function (p) { %>
+      <tr>
+        <td class="nowrap"><%= fmtDate(p.paid_at || p.created_at) %></td>
+        <td><a href="/admin/payments/<%= p.id %>"><%= p.reference %></a></td>
+        <td><%= CATEGORY_LABEL[p.category] || p.category %></td>
+        <td><%= p.method || '—' %></td>
+        <td><%- include('../partials/badge', { status: p.status }) %></td>
+        <td class="num"><%= ghs(p.amount) %></td>
+        <td><% if (p.receipt_no) { %><a href="/receipts/<%= encodeURIComponent(p.receipt_no) %>"><%= p.receipt_no %></a><% } else { %>—<% } %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+</div>
+
+<div class="card">
+  <div class="card-head"><h2>Academic results</h2></div>
+  <% if (!results.length) { %><div class="empty">No results recorded yet.</div><% } else { %>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Year</th><th>Term</th><th>Subject</th><th>Assessment</th><th class="num">Score</th><th>Grade</th><th>Remark</th></tr></thead>
+    <tbody>
+    <% results.forEach(function (r) { var g = gradeFor(r.score, r.max_score); %>
+      <tr>
+        <td><%= r.academic_year %></td><td><%= r.term %></td><td><%= r.subject %></td><td><%= r.assessment %></td>
+        <td class="num"><%= r.score %> / <%= r.max_score %></td>
+        <td><span class="badge dark"><%= g.grade %></span> <span class="muted small"><%= g.pct %>%</span></td>
+        <td><%= r.remark || '' %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+</div>
+<%- include('../partials/portal-foot') %>

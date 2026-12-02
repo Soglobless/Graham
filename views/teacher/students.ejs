@@ -1,0 +1,29 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head"><div><h1>Students</h1><p>Students in the classes you teach.</p></div></div>
+
+<form class="filters" method="get" action="/teacher/students">
+  <div class="field grow"><label for="q">Search</label><input id="q" type="search" name="q" value="<%= filters.q %>" placeholder="Name or student ID"></div>
+  <div class="field"><label for="class_id">Class</label>
+    <select id="class_id" name="class_id" data-autosubmit>
+      <option value="">All my classes</option>
+      <% classes.forEach(function (c) { %><option value="<%= c.id %>" <%= String(filters.class_id) === String(c.id) ? 'selected' : '' %>><%= c.name %></option><% }) %>
+    </select></div>
+  <div class="btn-row"><button class="btn" type="submit">Search</button><a class="btn secondary" href="/teacher/students">Reset</a></div>
+</form>
+
+<% if (!rows.length) { %><div class="empty">No students found.</div><% } else { %>
+<div class="table-wrap"><table>
+  <thead><tr><th>Student</th><th>ID</th><th>Class</th><th>Gender</th><th>Phone</th><th></th></tr></thead>
+  <tbody>
+  <% rows.forEach(function (s) { %>
+    <tr>
+      <td><div class="person"><img class="avatar" src="<%= photoUrl('student', s.photo) %>" alt=""><strong><%= s.full_name %></strong></div></td>
+      <td><%= s.student_no %></td><td><%= s.class_name %></td><td><%= s.gender || '—' %></td><td><%= s.phone || '—' %></td>
+      <td class="actions"><a class="btn sm secondary" href="/teacher/students/<%= s.id %>">View</a></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table></div>
+<p class="muted small mt"><%= rows.length %> student(s)</p>
+<% } %>
+<%- include('../partials/portal-foot') %>

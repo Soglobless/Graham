@@ -1,0 +1,54 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head">
+  <div><h1>Students</h1><p><%= pg.total %> student<%= pg.total === 1 ? '' : 's' %></p></div>
+  <% if (canEdit) { %><a class="btn" href="/admin/students/new"><%- icon('plus', 16) %> Add student</a><% } %>
+</div>
+
+<form class="filters" method="get" action="/admin/students">
+  <div class="field grow"><label for="f-q">Search</label><input id="f-q" type="search" name="q" value="<%= filters.q %>" placeholder="Name, student no., phone or guardian"></div>
+  <div class="field"><label for="f-class">Class</label>
+    <select id="f-class" name="class_id">
+      <option value="">All classes</option>
+      <% classes.forEach(function (c) { %><option value="<%= c.id %>" <%= String(filters.class_id) === String(c.id) ? 'selected' : '' %>><%= c.name %></option><% }) %>
+    </select></div>
+  <div class="field"><label for="f-status">Account</label>
+    <select id="f-status" name="status">
+      <option value="">All</option>
+      <option value="active" <%= filters.status === 'active' ? 'selected' : '' %>>Active</option>
+      <option value="inactive" <%= filters.status === 'inactive' ? 'selected' : '' %>>Inactive</option>
+    </select></div>
+  <div class="btn-row"><button class="btn" type="submit">Filter</button><a class="btn secondary" href="/admin/students">Reset</a></div>
+</form>
+
+<% if (!rows.length) { %>
+  <div class="empty">No students match your search.</div>
+<% } else { %>
+<div class="table-wrap"><table>
+  <thead><tr><th>Student</th><th>Student no.</th><th>Class</th><th>Phone</th><th>Fees</th><th>Account</th><th></th></tr></thead>
+  <tbody>
+  <% rows.forEach(function (s) { %>
+    <tr>
+      <td><div class="person"><img class="avatar" src="<%= photoUrl('student', s.photo) %>" alt="" loading="lazy"><div><strong><a href="/admin/students/<%= s.id %>"><%= s.full_name %></a></strong><span class="muted small">Registered <%= fmtDate(s.registered_at) %></span></div></div></td>
+      <td><%= s.student_no %></td>
+      <td><%= s.class_name || '—' %></td>
+      <td><%= s.phone || '—' %></td>
+      <td><%- include('../partials/badge', { status: s.fees }) %></td>
+      <td><%- include('../partials/badge', { status: s.active ? 'active' : 'inactive' }) %></td>
+      <td class="actions">
+        <a class="btn sm secondary" href="/admin/students/<%= s.id %>">View</a>
+        <% if (canEdit) { %>
+          <a class="btn sm secondary" href="/admin/students/<%= s.id %>/edit">Edit</a>
+          <form class="inline" method="post" action="/admin/students/<%= s.id %>/status" <% if (s.active) { %>data-confirm="Deactivate this student's account? They will no longer be able to log in."<% } %>>
+            <%- include('../partials/csrf') %>
+            <input type="hidden" name="active" value="<%= s.active ? '0' : '1' %>">
+            <button class="btn sm <%= s.active ? 'danger' : '' %>" type="submit"><%= s.active ? 'Deactivate' : 'Activate' %></button>
+          </form>
+        <% } %>
+      </td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table></div>
+<%- include('../partials/pagination', { pg }) %>
+<% } %>
+<%- include('../partials/portal-foot') %>

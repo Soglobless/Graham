@@ -1,0 +1,36 @@
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <div class="brand" style="padding:0 0 .8rem"><%- include('logo') %><span><b><%= school.school_name %></b><small>Remedial School</small></span></div>
+        <p><%= school.tagline %></p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="/about">About us</a></li><li><a href="/programmes">Programmes</a></li><li><a href="/teachers">Teachers</a></li>
+          <li><a href="/activities">School activities</a></li><li><a href="/testimonials">Testimonials</a></li><li><a href="/gallery">Gallery</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Students &amp; staff</h4>
+        <ul>
+          <li><a href="/enroll">Enroll now</a></li><li><a href="/login">Student / staff login</a></li><li><a href="/forgot">Forgot password</a></li><li><a href="/location">Find us</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul>
+          <li><%= school.address %></li>
+          <li><a href="tel:<%= school.phone.replace(/[^+\d]/g, '') %>"><%= school.phone %></a></li>
+          <li><a href="mailto:<%= school.email %>"><%= school.email %></a></li>
+          <li><%= school.opening_hours %></li>
+        </ul>
+      </div>
+    </div>
+    <div class="copy">&copy; <%= new Date().getFullYear() %> <%= school.school_name %>. All rights reserved.</div>
+  </div>
+</footer>
+</body>
+</html>

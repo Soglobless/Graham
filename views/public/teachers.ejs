@@ -1,0 +1,20 @@
+<%- include('../partials/public-head') %>
+<div class="page-hero"><div class="wrap"><h1>Our teachers</h1><p>Qualified, committed and focused on your results.</p></div></div>
+<section class="section">
+  <div class="wrap">
+    <% if (!teachers.length) { %><div class="empty">Teacher profiles will appear here soon.</div><% } else { %>
+    <div class="cards">
+      <% teachers.forEach(function (t) { %>
+        <article class="pcard tcard">
+          <img src="<%= photoUrl('teacher', t.photo) %>" alt="<%= t.full_name %>" loading="lazy">
+          <h3><%= t.full_name %></h3>
+          <span class="tag"><%= t.subject_summary %></span>
+          <% if (t.qualification) { %><p class="small"><strong><%= t.qualification %></strong></p><% } %>
+          <p class="muted small"><%= t.bio %></p>
+        </article>
+      <% }) %>
+    </div>
+    <% } %>
+  </div>
+</section>
+<%- include('../partials/public-foot') %>

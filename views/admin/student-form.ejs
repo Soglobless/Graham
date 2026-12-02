@@ -1,0 +1,57 @@
+<%- include('../partials/portal-head') %>
+<% var _edit = !!student; var _act = _edit ? '/admin/students/' + student.id : '/admin/students'; %>
+<div class="page-head">
+  <div><h1><%= _edit ? 'Edit student' : 'Add student' %></h1><p><%= _edit ? student.student_no + ' · ' + student.full_name : 'A student number and temporary login password are generated automatically.' %></p></div>
+  <a class="btn secondary" href="<%= _edit ? '/admin/students/' + student.id : '/admin/students' %>">Cancel</a>
+</div>
+
+<form method="post" action="<%= _act %>?_csrf=<%= csrfToken %>" enctype="multipart/form-data" novalidate>
+  <%- include('../partials/csrf') %>
+  <% if (!_edit && applicationId) { %><input type="hidden" name="application_id" value="<%= applicationId %>"><p class="flash info">Enrolling from an online application. Check the details below, then save.</p><% } %>
+
+  <fieldset>
+    <legend>Student</legend>
+    <div class="form-grid">
+      <div class="field full"><label for="full_name">Full name *</label><input id="full_name" type="text" name="full_name" value="<%= form.full_name || '' %>" required maxlength="120" autocomplete="off"></div>
+      <div class="field"><label for="dob">Date of birth</label><input id="dob" type="date" name="dob" value="<%= form.dob || '' %>"></div>
+      <div class="field"><label for="gender">Gender</label>
+        <select id="gender" name="gender">
+          <option value="">Select</option>
+          <option value="Male" <%= form.gender === 'Male' ? 'selected' : '' %>>Male</option>
+          <option value="Female" <%= form.gender === 'Female' ? 'selected' : '' %>>Female</option>
+        </select></div>
+      <div class="field"><label for="phone">Phone</label><input id="phone" type="tel" inputmode="tel" name="phone" value="<%= form.phone || '' %>" maxlength="30" autocomplete="off"></div>
+      <div class="field"><label for="email">Email</label><input id="email" type="email" name="email" value="<%= form.email || '' %>" maxlength="120" autocomplete="off"></div>
+      <div class="field full"><label for="address">Address</label><input id="address" type="text" name="address" value="<%= form.address || '' %>" maxlength="250" autocomplete="off"></div>
+      <div class="field"><label for="class_id">Class</label>
+        <select id="class_id" name="class_id">
+          <option value="">Not assigned</option>
+          <% classes.forEach(function (c) { %><option value="<%= c.id %>" <%= String(form.class_id) === String(c.id) ? 'selected' : '' %>><%= c.name %><%= c.programme_name ? ' (' + c.programme_name + ')' : '' %></option><% }) %>
+        </select></div>
+      <div class="field"><label for="photo">Photo</label><input id="photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp">
+        <div class="hint">JPG, PNG or WebP.<%= _edit && student.photo ? ' Leave empty to keep the current photo.' : '' %></div>
+        <% if (_edit && student.photo) { %><img class="avatar" style="margin-top:.5rem" src="<%= photoUrl('student', student.photo) %>" alt="Current photo"><% } %></div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Parent / guardian</legend>
+    <div class="form-grid">
+      <div class="field"><label for="guardian_name">Guardian name</label><input id="guardian_name" type="text" name="guardian_name" value="<%= form.guardian_name || '' %>" maxlength="120" autocomplete="off"></div>
+      <div class="field"><label for="guardian_relationship">Relationship</label><input id="guardian_relationship" type="text" name="guardian_relationship" value="<%= form.guardian_relationship || '' %>" maxlength="40" placeholder="e.g. Mother, Uncle" autocomplete="off"></div>
+      <div class="field"><label for="guardian_phone">Guardian phone</label><input id="guardian_phone" type="tel" inputmode="tel" name="guardian_phone" value="<%= form.guardian_phone || '' %>" maxlength="30" autocomplete="off"></div>
+      <div class="field"><label for="guardian_email">Guardian email</label><input id="guardian_email" type="email" name="guardian_email" value="<%= form.guardian_email || '' %>" maxlength="120" autocomplete="off"></div>
+    </div>
+    <p class="hint">Enter a phone number for the student or the guardian (at least one is required).</p>
+  </fieldset>
+
+  <% if (!_edit) { %>
+  <fieldset>
+    <legend>Fees</legend>
+    <div class="field"><label class="check"><input type="checkbox" name="apply_fees" value="1" checked> Add the standard fees of the selected class's programme as charges</label></div>
+  </fieldset>
+  <% } %>
+
+  <div class="btn-row"><button class="btn" type="submit" data-once><%= _edit ? 'Save changes' : 'Register student' %></button><a class="btn secondary" href="<%= _edit ? '/admin/students/' + student.id : '/admin/students' %>">Cancel</a></div>
+</form>
+<%- include('../partials/portal-foot') %>

@@ -1,0 +1,63 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head"><div><h1>Fees</h1><p>Your charges, payments and outstanding balance.</p></div>
+  <a class="btn secondary" href="/student/payments">Payment history</a></div>
+
+<div class="grid c3 mb">
+  <div class="card stat-card stat"><span class="num"><%= ghs(fees.charged) %></span><span class="lbl">Total charged</span></div>
+  <div class="card stat-card stat"><span class="num"><%= ghs(fees.paid) %></span><span class="lbl">Total paid</span></div>
+  <div class="card stat-card stat <%= fees.balance > 0 ? 'bad' : '' %>"><span class="num"><%= ghs(fees.balance) %></span><span class="lbl">Balance &middot; <%- include('../partials/badge', { status: fees.status }) %></span></div>
+</div>
+
+<div class="grid side">
+  <div>
+    <div class="card mb">
+      <h2>Summary by category</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Category</th><th class="num">Charged</th><th class="num">Paid</th><th class="num">Balance</th></tr></thead>
+        <tbody>
+        <% fees.rows.forEach(function (r) { %>
+          <tr><td><%= CATEGORY_LABEL[r.category] %></td><td class="num"><%= ghs(r.charged) %></td><td class="num"><%= ghs(r.paid) %></td><td class="num"><strong><%= ghs(r.balance) %></strong></td></tr>
+        <% }) %>
+        </tbody>
+        <tfoot><tr><td>Total</td><td class="num"><%= ghs(fees.charged) %></td><td class="num"><%= ghs(fees.paid) %></td><td class="num"><%= ghs(fees.balance) %></td></tr></tfoot>
+      </table></div>
+    </div>
+    <div class="card">
+      <h2>Charges</h2>
+      <% if (!charges.length) { %><div class="empty">No charges have been applied.</div><% } else { %>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Date</th><th>Description</th><th>Term</th><th class="num">Amount</th></tr></thead>
+        <tbody><% charges.forEach(function (c) { %>
+          <tr><td class="nowrap"><%= fmtDate(c.created_at) %></td><td><%= c.description %></td><td><%= c.academic_year %> <%= c.term %></td><td class="num"><%= ghs(c.amount) %></td></tr>
+        <% }) %></tbody>
+      </table></div>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Pay online</h2>
+    <% if (gateway === 'off') { %>
+      <div class="empty">Online payment is not available right now. Please pay at the school office and collect your receipt.</div>
+    <% } else if (!payable.length) { %>
+      <div class="empty">You have no outstanding balance. Thank you!</div>
+    <% } else { %>
+      <p class="muted small">Pay securely with Mobile Money or card. Your receipt is issued as soon as the payment is confirmed.</p>
+      <% if (gateway === 'test') { %><div class="flash info small">Test mode: no real money is charged.</div><% } %>
+      <form method="post" action="/pay/start">
+        <%- include('../partials/csrf') %>
+        <div class="field"><label for="category">What are you paying for?</label>
+          <select id="category" name="category" data-pay-category required>
+            <% payable.forEach(function (r) { %>
+              <option value="<%= r.category %>" data-balance="<%= toCedis(r.balance) %>"><%= CATEGORY_LABEL[r.category] %> (owing <%= ghs(r.balance) %>)</option>
+            <% }) %>
+          </select></div>
+        <div class="field"><label for="amount">Amount (GH₵)</label>
+          <input id="amount" type="number" name="amount" data-pay-amount min="1" step="0.01" inputmode="decimal" value="<%= toCedis(payable[0].balance) %>" required>
+          <div class="hint">You can pay the full balance or part of it.</div></div>
+        <button class="btn block" type="submit" data-once>Pay Now</button>
+      </form>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/portal-foot') %>

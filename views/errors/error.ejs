@@ -1,0 +1,13 @@
+<%- include('../partials/public-head') %>
+<div class="error-page">
+  <div>
+    <div class="code"><%= code %></div>
+    <h1><%= title %></h1>
+    <p class="muted"><%= message %></p>
+    <div class="btn-row" style="justify-content:center">
+      <a class="btn" href="/">Back to home</a>
+      <% if (user) { %><a class="btn secondary" href="<%= user.role === 'student' ? '/student' : user.role === 'teacher' ? '/teacher' : '/admin' %>">My portal</a><% } else { %><a class="btn secondary" href="/login">Login</a><% } %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/public-foot') %>

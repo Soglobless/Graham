@@ -1,0 +1,23 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head"><div><h1>Subjects &amp; materials</h1><p><%= student.class_name || 'You are not in a class yet.' %></p></div></div>
+
+<div class="grid side">
+  <div class="card">
+    <h2>My subjects</h2>
+    <% if (!subjects.length) { %><div class="empty">No subjects assigned yet.</div><% } else { %>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Subject</th><th>Code</th><th>Teacher(s)</th></tr></thead>
+      <tbody><% subjects.forEach(function (s) { %><tr><td><strong><%= s.name %></strong></td><td><%= s.code || '—' %></td><td><%= s.teachers %></td></tr><% }) %></tbody>
+    </table></div>
+    <% } %>
+  </div>
+  <div class="card">
+    <h2>Class materials</h2>
+    <% if (!materials.length) { %><div class="empty">No materials yet.</div><% } else { materials.forEach(function (m) { %>
+      <p style="margin-bottom:.8rem"><a href="/media/material/<%= encodeURIComponent(m.file) %>"><%- icon('download', 16) %> <strong><%= m.title %></strong></a><br>
+        <span class="muted small"><%= m.subject_name || 'General' %> · <%= fmtDate(m.created_at) %></span>
+        <% if (m.description) { %><br><span class="small"><%= m.description %></span><% } %></p>
+    <% }) } %>
+  </div>
+</div>
+<%- include('../partials/portal-foot') %>

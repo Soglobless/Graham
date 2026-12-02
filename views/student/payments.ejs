@@ -1,0 +1,22 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head"><div><h1>Payment history</h1><p>All payment attempts and their status.</p></div>
+  <a class="btn secondary" href="/student/fees">Fees</a></div>
+<% if (!rows.length) { %><div class="empty">No payments yet.</div><% } else { %>
+<div class="table-wrap"><table>
+  <thead><tr><th>Date</th><th>Type</th><th class="num">Amount</th><th>Method</th><th>Transaction ID</th><th>Receipt</th><th>Status</th></tr></thead>
+  <tbody>
+  <% rows.forEach(function (p) { %>
+    <tr>
+      <td class="nowrap"><%= fmtDateTime(p.paid_at || p.created_at) %></td>
+      <td><%= CATEGORY_LABEL[p.category] || p.category %></td>
+      <td class="num"><%= ghs(p.amount) %></td>
+      <td><%= p.method || '—' %></td>
+      <td><%= p.transaction_id || '—' %></td>
+      <td><% if (p.receipt_no && p.status === 'success') { %><a href="/receipts/<%= encodeURIComponent(p.receipt_no) %>"><%= p.receipt_no %></a><% } else { %>—<% } %></td>
+      <td><%- include('../partials/badge', { status: p.status }) %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table></div>
+<% } %>
+<%- include('../partials/portal-foot') %>

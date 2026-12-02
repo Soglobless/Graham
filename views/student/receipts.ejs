@@ -1,0 +1,23 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head"><div><h1>Receipts</h1><p>Official receipts for successful payments.</p></div></div>
+<% if (!rows.length) { %><div class="empty">No receipts yet. A receipt is issued after each successful payment.</div><% } else { %>
+<div class="table-wrap"><table>
+  <thead><tr><th>Receipt no.</th><th>Date</th><th>Description</th><th class="num">Amount</th><th></th></tr></thead>
+  <tbody>
+  <% rows.forEach(function (p) { var no = encodeURIComponent(p.receipt_no); %>
+    <tr>
+      <td><strong><%= p.receipt_no %></strong></td>
+      <td class="nowrap"><%= fmtDateTime(p.paid_at || p.created_at) %></td>
+      <td><%= p.description || CATEGORY_LABEL[p.category] %></td>
+      <td class="num"><%= ghs(p.amount) %></td>
+      <td class="actions">
+        <a class="btn sm secondary" href="/receipts/<%= no %>">View</a>
+        <a class="btn sm secondary" href="/receipts/<%= no %>" target="_blank" rel="noopener">Print</a>
+        <a class="btn sm" href="/receipts/<%= no %>/pdf"><%- icon('download', 14) %> PDF</a>
+      </td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table></div>
+<% } %>
+<%- include('../partials/portal-foot') %>

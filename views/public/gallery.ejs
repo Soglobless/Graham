@@ -1,0 +1,14 @@
+<%- include('../partials/public-head') %>
+<div class="page-hero"><div class="wrap"><h1>Student gallery</h1><p>Moments from life at <%= school.school_name %>.</p></div></div>
+<section class="section">
+  <div class="wrap">
+    <% if (!gallery.length) { %><div class="empty">Photos will be added soon.</div><% } else { %>
+    <div class="gallery">
+      <% gallery.forEach(function (g) { %>
+        <figure><img src="<%= photoUrl('gallery', g.file) %>" alt="<%= g.caption || 'Gallery photo' %>" loading="lazy"><% if (g.caption) { %><figcaption><%= g.caption %></figcaption><% } %></figure>
+      <% }) %>
+    </div>
+    <% } %>
+  </div>
+</section>
+<%- include('../partials/public-foot') %>

@@ -1,0 +1,47 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head">
+  <div><h1>Teachers</h1><p><%= rows.length %> teacher<%= rows.length === 1 ? '' : 's' %></p></div>
+  <a class="btn" href="/admin/teachers/new"><%- icon('plus', 16) %> Add teacher</a>
+</div>
+
+<form class="filters" method="get" action="/admin/teachers">
+  <div class="field grow"><label for="f-q">Search</label><input id="f-q" type="search" name="q" value="<%= filters.q %>" placeholder="Name, subject, email or phone"></div>
+  <div class="field"><label for="f-status">Account</label>
+    <select id="f-status" name="status">
+      <option value="">All</option>
+      <option value="active" <%= filters.status === 'active' ? 'selected' : '' %>>Active</option>
+      <option value="inactive" <%= filters.status === 'inactive' ? 'selected' : '' %>>Inactive</option>
+    </select></div>
+  <div class="btn-row"><button class="btn" type="submit">Filter</button><a class="btn secondary" href="/admin/teachers">Reset</a></div>
+</form>
+
+<% if (!rows.length) { %>
+  <div class="empty">No teachers found.</div>
+<% } else { %>
+<div class="table-wrap"><table>
+  <thead><tr><th>Teacher</th><th>Subjects</th><th>Contact</th><th class="num">Classes</th><th>Public</th><th>Account</th><th></th></tr></thead>
+  <tbody>
+  <% rows.forEach(function (t) { %>
+    <tr>
+      <td><div class="person"><img class="avatar" src="<%= photoUrl('teacher', t.photo) %>" alt="" loading="lazy"><div><strong><a href="/admin/teachers/<%= t.id %>"><%= t.full_name %></a></strong><span class="muted small"><%= t.qualification || '' %></span></div></div></td>
+      <td><%= t.subject_summary || '—' %></td>
+      <td><%= t.email || '—' %><br><span class="muted small"><%= t.phone || '' %></span></td>
+      <td class="num"><%= t.class_count %></td>
+      <td><%= t.show_public ? 'Yes' : 'No' %></td>
+      <td><%- include('../partials/badge', { status: t.active ? 'active' : 'inactive' }) %></td>
+      <td class="actions">
+        <a class="btn sm secondary" href="/admin/teachers/<%= t.id %>">View</a>
+        <a class="btn sm secondary" href="/admin/teachers/<%= t.id %>/edit">Edit</a>
+        <% if (t.user_id) { %>
+        <form class="inline" method="post" action="/admin/teachers/<%= t.id %>/status" <% if (t.active) { %>data-confirm="Deactivate this teacher's account?"<% } %>>
+          <%- include('../partials/csrf') %><input type="hidden" name="active" value="<%= t.active ? '0' : '1' %>">
+          <button class="btn sm <%= t.active ? 'danger' : '' %>" type="submit"><%= t.active ? 'Deactivate' : 'Activate' %></button>
+        </form>
+        <% } %>
+      </td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table></div>
+<% } %>
+<%- include('../partials/portal-foot') %>

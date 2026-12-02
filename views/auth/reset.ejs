@@ -1,0 +1,14 @@
+<%- include('../partials/public-head') %>
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1>Choose a new password</h1>
+    <p class="muted small">Use at least 8 characters, with letters and numbers.</p>
+    <form method="post" action="/reset/<%= encodeURIComponent(token) %>" autocomplete="off">
+      <%- include('../partials/csrf') %>
+      <div class="field"><label for="password">New password</label><input id="password" name="password" type="password" minlength="8" autocomplete="new-password" required autofocus></div>
+      <div class="field"><label for="confirm">Confirm new password</label><input id="confirm" name="confirm" type="password" minlength="8" autocomplete="new-password" required></div>
+      <button class="btn block" type="submit" data-once>Save password</button>
+    </form>
+  </div>
+</div>
+<%- include('../partials/public-foot') %>

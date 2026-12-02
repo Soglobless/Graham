@@ -1,0 +1,125 @@
+<%- include('../partials/public-head') %>
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">Remedial school · Ghana</span>
+      <h1><%= school.school_name %></h1>
+      <p class="lead"><strong><%= school.tagline %></strong> <%= school.about %></p>
+      <div class="btn-row">
+        <a class="btn light" href="/enroll">Enroll Now</a>
+        <a class="btn outline-light" href="/login">Student Login</a>
+      </div>
+      <div class="hero-stats">
+        <div><b><%= counts.students %></b><span>Active students</span></div>
+        <div><b><%= counts.teachers %></b><span>Teachers</span></div>
+        <div><b><%= counts.programmes %></b><span>Programmes</span></div>
+      </div>
+    </div>
+    <div class="art"><img src="/img/hero.svg" alt="Students studying with an open book and graduation cap" width="600" height="520"></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><span class="eyebrow">What we offer</span><h2>Programmes built around your next step</h2></div>
+    <% if (!programmes.length) { %><div class="empty">Programmes will be listed here soon.</div><% } else { %>
+    <div class="cards">
+      <% programmes.forEach(function (p) { %>
+        <article class="pcard">
+          <span class="tag"><%= p.duration || 'Programme' %></span>
+          <h3><%= p.name %></h3>
+          <p class="grow muted"><%= p.description %></p>
+          <a class="btn sm secondary" href="/enroll?programme=<%= p.id %>">Enroll in this programme</a>
+        </article>
+      <% }) %>
+    </div>
+    <p class="mt"><a href="/programmes">See all programmes &rarr;</a></p>
+    <% } %>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="wrap">
+    <div class="section-head"><span class="eyebrow">Why Graham Remedials</span><h2>Focused teaching, clear progress</h2></div>
+    <div class="cards">
+      <div class="pcard"><h3>Small classes</h3><p class="muted">More attention for every student, so questions get answered and gaps get closed.</p></div>
+      <div class="pcard"><h3>Regular assessment</h3><p class="muted">Class tests and recorded results show students and parents exactly where they stand.</p></div>
+      <div class="pcard"><h3>Online student portal</h3><p class="muted">Check results, attendance, fees and receipts from any phone or computer.</p></div>
+      <div class="pcard"><h3>Easy fee payment</h3><p class="muted">Pay with Mobile Money or card and get an instant receipt.</p></div>
+    </div>
+  </div>
+</section>
+
+<% if (teachers.length) { %>
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><span class="eyebrow">Our teachers</span><h2>Meet the people who teach you</h2></div>
+    <div class="cards">
+      <% teachers.forEach(function (t) { %>
+        <article class="pcard tcard">
+          <img src="<%= photoUrl('teacher', t.photo) %>" alt="<%= t.full_name %>" loading="lazy">
+          <h3><%= t.full_name %></h3>
+          <span class="tag"><%= t.subject_summary %></span>
+          <p class="muted small"><%= t.qualification %></p>
+        </article>
+      <% }) %>
+    </div>
+    <p class="mt"><a href="/teachers">All teachers &rarr;</a></p>
+  </div>
+</section>
+<% } %>
+
+<% if (gallery.length) { %>
+<section class="section alt">
+  <div class="wrap">
+    <div class="section-head"><span class="eyebrow">Student life</span><h2>From our gallery</h2></div>
+    <div class="gallery">
+      <% gallery.forEach(function (g) { %>
+        <figure><img src="<%= photoUrl('gallery', g.file) %>" alt="<%= g.caption || 'Graham Remedials student gallery' %>" loading="lazy"><% if (g.caption) { %><figcaption><%= g.caption %></figcaption><% } %></figure>
+      <% }) %>
+    </div>
+    <p class="mt"><a href="/gallery">View full gallery &rarr;</a></p>
+  </div>
+</section>
+<% } %>
+
+<% if (activities.length) { %>
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><span class="eyebrow">Happening at school</span><h2>School activities</h2></div>
+    <div class="cards">
+      <% activities.forEach(function (a) { %>
+        <article class="pcard">
+          <% if (a.file) { %><img src="<%= photoUrl('activity', a.file) %>" alt="" loading="lazy" style="border-radius:10px;aspect-ratio:16/10;object-fit:cover;width:100%"><% } %>
+          <% if (a.event_date) { %><span class="tag"><%= fmtDate(a.event_date) %></span><% } %>
+          <h3><%= a.title %></h3><p class="muted"><%= a.description %></p>
+        </article>
+      <% }) %>
+    </div>
+    <p class="mt"><a href="/activities">More activities &rarr;</a></p>
+  </div>
+</section>
+<% } %>
+
+<% if (testimonials.length) { %>
+<section class="section dark">
+  <div class="wrap">
+    <div class="section-head"><span class="eyebrow" style="color:var(--light)">Testimonials</span><h2>What students and parents say</h2></div>
+    <div class="cards">
+      <% testimonials.forEach(function (t) { %>
+        <blockquote class="quote" style="margin:0;color:var(--ink)"><p>&ldquo;<%= t.quote %>&rdquo;</p><strong><%= t.name %></strong><% if (t.role) { %><br><span class="muted small"><%= t.role %></span><% } %></blockquote>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<section class="section">
+  <div class="wrap">
+    <div class="cta">
+      <div><h2>Ready for a fresh start?</h2><p style="margin:0;color:#d3e6db">Apply online in two minutes. We will contact you to confirm your place.</p></div>
+      <div class="btn-row"><a class="btn light" href="/enroll">Enroll Now</a><a class="btn outline-light" href="/contact">Talk to us</a></div>
+    </div>
+  </div>
+</section>
+<%- include('../partials/public-foot') %>

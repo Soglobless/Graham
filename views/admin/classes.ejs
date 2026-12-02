@@ -1,0 +1,35 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head">
+  <div><h1>Classes &amp; programmes</h1><p>Groups of students taught together.</p></div>
+  <a class="btn" href="/admin/classes/new"><%- icon('plus', 16) %> Add class</a>
+</div>
+<%- include('../partials/class-tabs') %>
+<form class="filters" method="get" action="/admin/classes" role="search">
+  <div class="field grow"><label for="q">Search classes</label><input id="q" type="search" name="q" value="<%= q %>" placeholder="Class name"></div>
+  <div class="btn-row"><button class="btn" type="submit">Search</button><% if (q) { %><a class="btn secondary" href="/admin/classes">Clear</a><% } %></div>
+</form>
+<% if (!rows.length) { %>
+  <div class="empty"><%= q ? 'No classes match your search.' : 'No classes yet. Add your first class.' %></div>
+<% } else { %>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Class</th><th>Programme</th><th>Schedule</th><th>Room</th><th>Year</th><th class="right">Students</th><th class="right">Teachers</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    <% rows.forEach(function (c) { %>
+      <tr>
+        <td><a href="/admin/classes/<%= c.id %>"><strong><%= c.name %></strong></a></td>
+        <td><%= c.programme_name || '-' %></td>
+        <td><%= c.schedule || '-' %></td>
+        <td><%= c.room || '-' %></td>
+        <td><%= c.academic_year || '-' %></td>
+        <td class="right"><%= c.student_count %></td>
+        <td class="right"><%= c.teacher_count %></td>
+        <td><%- include('../partials/badge', { status: c.active ? 'active' : 'inactive' }) %></td>
+        <td class="right"><a class="btn sm secondary" href="/admin/classes/<%= c.id %>/edit">Edit</a></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } %>
+<%- include('../partials/portal-foot') %>

@@ -1,0 +1,23 @@
+<%- include('../partials/public-head') %>
+<div class="page-hero"><div class="wrap"><h1>Find us</h1><p><%= school.address %></p></div></div>
+<section class="section">
+  <div class="wrap grid side">
+    <div>
+      <% if (school.map_embed_url && /^https:\/\/(www\.)?google\.com\/maps\/embed/.test(school.map_embed_url)) { %>
+        <iframe class="map-frame" src="<%= school.map_embed_url %>" title="Map showing <%= school.school_name %>" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      <% } else { %>
+        <div class="empty" style="height:420px;display:grid;place-items:center">The embedded map has not been set up yet.<br>Use the button to open the location in Google Maps.</div>
+      <% } %>
+    </div>
+    <div class="card">
+      <h3>Visit us</h3>
+      <dl class="kv" style="grid-template-columns:90px 1fr">
+        <dt>Address</dt><dd><%= school.address %></dd>
+        <dt>Phone</dt><dd><a href="tel:<%= school.phone.replace(/[^+\d]/g, '') %>"><%= school.phone %></a></dd>
+        <dt>Hours</dt><dd><%= school.opening_hours %></dd>
+      </dl>
+      <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=<%= encodeURIComponent(school.school_name + ' ' + school.address) %>">Open in Google Maps</a>
+    </div>
+  </div>
+</section>
+<%- include('../partials/public-foot') %>

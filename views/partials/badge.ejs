@@ -1,0 +1,5 @@
+<%# Usage: include('../partials/badge', { status: 'success' }) - maps common statuses to colours %>
+<% var _m = { success: 'success', paid: 'success', present: 'success', active: 'success', enrolled: 'success',
+  pending: 'warn', 'part paid': 'warn', late: 'warn', new: 'warn', excused: 'info',
+  failed: 'danger', unpaid: 'danger', absent: 'danger', inactive: 'danger', rejected: 'danger', deactivated: 'danger' };
+  var _s = String(status || ''); %><span class="badge <%= _m[_s.toLowerCase()] || '' %>"><%= _s.charAt(0).toUpperCase() + _s.slice(1) %></span>

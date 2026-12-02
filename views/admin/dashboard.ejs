@@ -1,0 +1,93 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head">
+  <div>
+    <h1>Dashboard</h1>
+    <p>Welcome back, <%= user.full_name %>. Term: <%= school.term %> <%= school.academic_year %></p>
+  </div>
+</div>
+
+<% if (stats.pending > 0 || stats.newApplications > 0 || stats.unreadMessages > 0) { %>
+<div class="flashes">
+  <% if (stats.pending > 0) { %><div class="flash info"><%- icon('payments', 16) %> <strong><%= stats.pending %></strong> payment<%= stats.pending === 1 ? '' : 's' %> pending confirmation. <a href="/admin/payments?status=pending">Review</a></div><% } %>
+  <% if (isAdmin && stats.newApplications > 0) { %><div class="flash info"><strong><%= stats.newApplications %></strong> new enrolment application<%= stats.newApplications === 1 ? '' : 's' %>. <a href="/admin/enquiries?tab=applications">View applications</a></div><% } %>
+  <% if (isAdmin && stats.unreadMessages > 0) { %><div class="flash info"><strong><%= stats.unreadMessages %></strong> unread message<%= stats.unreadMessages === 1 ? '' : 's' %>. <a href="/admin/enquiries?tab=messages">Read messages</a></div><% } %>
+</div>
+<% } %>
+
+<div class="grid c4 mb">
+  <div class="card stat-card stat"><span class="num"><%= stats.students %></span><span class="lbl">Active students</span></div>
+  <div class="card stat-card stat"><span class="num"><%= stats.teachers %></span><span class="lbl">Active teachers</span></div>
+  <div class="card stat-card stat"><span class="num"><%= ghs(stats.collected) %></span><span class="lbl">Total payments collected</span></div>
+  <div class="card stat-card stat <%= stats.outstanding > 0 ? 'bad' : '' %>"><span class="num"><%= ghs(stats.outstanding) %></span><span class="lbl">Outstanding fees</span></div>
+  <% if (isAdmin) { %>
+  <div class="card stat-card stat"><span class="num"><%= stats.classes %></span><span class="lbl">Active classes</span></div>
+  <div class="card stat-card stat"><span class="num"><%= stats.programmes %></span><span class="lbl">Programmes</span></div>
+  <% } %>
+</div>
+
+<div class="card mb">
+  <div class="card-head"><h2>Quick actions</h2></div>
+  <div class="quick">
+    <% if (isAdmin) { %>
+      <a class="btn" href="/admin/students/new"><%- icon('plus', 16) %> Add Student</a>
+      <a class="btn" href="/admin/teachers/new"><%- icon('plus', 16) %> Add Teacher</a>
+      <a class="btn" href="/admin/classes/new"><%- icon('plus', 16) %> Add Class</a>
+    <% } %>
+    <a class="btn light" href="/admin/payments/new"><%- icon('payments', 16) %> Register Payment</a>
+    <a class="btn secondary" href="/admin/receipts"><%- icon('receipts', 16) %> Generate Receipt</a>
+  </div>
+</div>
+
+<div class="grid c2 mb">
+  <div class="card">
+    <div class="card-head"><h2>Collections, last 6 months</h2></div>
+    <div class="bars" role="img" aria-label="Monthly collections bar chart">
+      <% monthly.forEach(function (m) { %>
+        <div class="bar">
+          <span class="v"><%= m.total ? ghs(m.total) : '' %></span>
+          <div class="fill" style="height:<%= Math.round(m.total / maxMonth * 100) %>%"></div>
+          <span class="m"><%= m.label %></span>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Recent registrations</h2><a class="btn sm secondary" href="/admin/students">All students</a></div>
+    <% if (!recentStudents.length) { %><div class="empty">No students yet.</div><% } else { %>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Student</th><th>Class</th><th>Registered</th></tr></thead>
+      <tbody>
+      <% recentStudents.forEach(function (s) { %>
+        <tr>
+          <td><a href="/admin/students/<%= s.id %>"><%= s.full_name %></a><br><span class="muted small"><%= s.student_no %></span></td>
+          <td><%= s.class_name || '—' %></td>
+          <td class="nowrap"><%= fmtDate(s.registered_at) %></td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table></div>
+    <% } %>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head"><h2>Recent payments</h2><a class="btn sm secondary" href="/admin/payments">All payments</a></div>
+  <% if (!recentPayments.length) { %><div class="empty">No payments recorded yet.</div><% } else { %>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Student</th><th>Category</th><th>Method</th><th>Date</th><th class="num">Amount</th><th>Receipt</th></tr></thead>
+    <tbody>
+    <% recentPayments.forEach(function (p) { %>
+      <tr>
+        <td><%= p.full_name %><br><span class="muted small"><%= p.student_no %></span></td>
+        <td><%= CATEGORY_LABEL[p.category] || p.category %></td>
+        <td><%= p.method || '—' %></td>
+        <td class="nowrap"><%= fmtDate(p.paid_at) %></td>
+        <td class="num"><%= ghs(p.amount) %></td>
+        <td><% if (p.receipt_no) { %><a href="/receipts/<%= encodeURIComponent(p.receipt_no) %>"><%= p.receipt_no %></a><% } else { %>—<% } %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+</div>
+<%- include('../partials/portal-foot') %>

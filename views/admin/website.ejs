@@ -1,0 +1,88 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head"><div><h1>Website content</h1><p>Manage what visitors see on the public website.</p></div><a class="btn secondary" href="/" target="_blank" rel="noopener">View website</a></div>
+
+<section id="gallery" class="card" style="margin-bottom:1.4rem">
+  <div class="card-head"><h2>Gallery</h2></div>
+  <form method="post" action="/admin/website/gallery?_csrf=<%= csrfToken %>" enctype="multipart/form-data" class="filters">
+    <%- include('../partials/csrf') %>
+    <div class="field"><label for="g_image">Photo</label><input id="g_image" name="image" type="file" accept="image/png,image/jpeg,image/webp" required></div>
+    <div class="field grow"><label for="g_caption">Caption (optional)</label><input id="g_caption" name="caption" type="text" maxlength="150"></div>
+    <div class="btn-row"><button class="btn" type="submit" data-once>Upload photo</button></div>
+  </form>
+  <% if (!gallery.length) { %><div class="empty">No photos yet.</div><% } else { %>
+  <div class="cards">
+    <% gallery.forEach(function (g) { %>
+      <figure class="card" style="margin:0;padding:.6rem">
+        <img src="<%= photoUrl('gallery', g.file) %>" alt="<%= g.caption %>" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px" loading="lazy">
+        <figcaption class="small" style="margin:.5rem 0"><%= g.caption || 'No caption' %></figcaption>
+        <form class="inline" method="post" action="/admin/website/gallery/<%= g.id %>/delete" data-confirm="Remove this photo?">
+          <%- include('../partials/csrf') %><button class="btn sm danger" type="submit">Remove</button>
+        </form>
+      </figure>
+    <% }) %>
+  </div>
+  <% } %>
+</section>
+
+<section id="activities" class="card" style="margin-bottom:1.4rem">
+  <div class="card-head"><h2>School activities</h2></div>
+  <form method="post" action="/admin/website/activities?_csrf=<%= csrfToken %>" enctype="multipart/form-data" style="margin-bottom:1.2rem">
+    <%- include('../partials/csrf') %>
+    <div class="form-grid">
+      <div class="field"><label for="a_title">Title</label><input id="a_title" name="title" type="text" required maxlength="150"></div>
+      <div class="field"><label for="a_date">Date (optional)</label><input id="a_date" name="event_date" type="date"></div>
+      <div class="field full"><label for="a_desc">Description</label><textarea id="a_desc" name="description" rows="3" maxlength="1000"></textarea></div>
+      <div class="field full"><label for="a_image">Photo (optional)</label><input id="a_image" name="image" type="file" accept="image/png,image/jpeg,image/webp"></div>
+    </div>
+    <button class="btn" type="submit" data-once>Add activity</button>
+  </form>
+  <% if (!activities.length) { %><div class="empty">No activities yet.</div><% } else { %>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Photo</th><th>Activity</th><th>Date</th><th></th></tr></thead>
+    <tbody>
+    <% activities.forEach(function (a) { %>
+      <tr>
+        <td><% if (a.file) { %><img class="avatar" src="<%= photoUrl('activity', a.file) %>" alt="" loading="lazy"><% } else { %>-<% } %></td>
+        <td><strong><%= a.title %></strong><% if (a.description) { %><br><span class="muted small"><%= a.description.length > 100 ? a.description.slice(0, 100) + '…' : a.description %></span><% } %></td>
+        <td><%= a.event_date ? fmtDate(a.event_date) : '-' %></td>
+        <td class="right"><form class="inline" method="post" action="/admin/website/activities/<%= a.id %>/delete" data-confirm="Delete this activity?">
+          <%- include('../partials/csrf') %><button class="btn sm danger" type="submit">Delete</button></form></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+</section>
+
+<section id="testimonials" class="card">
+  <div class="card-head"><h2>Testimonials</h2></div>
+  <p class="hint muted small">Only add real testimonials from people who agreed to be quoted.</p>
+  <form method="post" action="/admin/website/testimonials" style="margin-bottom:1.2rem">
+    <%- include('../partials/csrf') %>
+    <div class="form-grid">
+      <div class="field"><label for="t_name">Name</label><input id="t_name" name="name" type="text" required maxlength="100"></div>
+      <div class="field"><label for="t_role">Role (e.g. Parent, Former student)</label><input id="t_role" name="role" type="text" maxlength="100"></div>
+      <div class="field full"><label for="t_quote">What they said</label><textarea id="t_quote" name="quote" rows="3" required maxlength="800"></textarea></div>
+    </div>
+    <button class="btn" type="submit" data-once>Add testimonial</button>
+  </form>
+  <% if (!testimonials.length) { %><div class="empty">No testimonials yet.</div><% } else { %>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Person</th><th>Testimonial</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    <% testimonials.forEach(function (t) { %>
+      <tr>
+        <td><strong><%= t.name %></strong><br><span class="muted small"><%= t.role %></span></td>
+        <td><%= t.quote %></td>
+        <td><%- include('../partials/badge', { status: t.active ? 'active' : 'inactive' }) %></td>
+        <td class="right"><div class="btn-row" style="justify-content:flex-end">
+          <form class="inline" method="post" action="/admin/website/testimonials/<%= t.id %>/toggle"><%- include('../partials/csrf') %><button class="btn sm secondary" type="submit"><%= t.active ? 'Hide' : 'Show' %></button></form>
+          <form class="inline" method="post" action="/admin/website/testimonials/<%= t.id %>/delete" data-confirm="Delete this testimonial?"><%- include('../partials/csrf') %><button class="btn sm danger" type="submit">Delete</button></form>
+        </div></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+</section>
+<%- include('../partials/portal-foot') %>

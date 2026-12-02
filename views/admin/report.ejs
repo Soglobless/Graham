@@ -1,0 +1,69 @@
+<%- include('../partials/portal-head') %>
+<%
+  var has = function (k) { return rep.filters.indexOf(k) !== -1; };
+  var qs = Object.keys(f).filter(function (k) { return f[k] !== '' && f[k] != null && rep.filters.indexOf(k === 'year' ? 'year' : k) !== -1; })
+    .map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(f[k]); }).join('&');
+  var statusOpts = key === 'payments' ? ['success', 'pending', 'failed'] : ['active', 'inactive'];
+%>
+<div class="page-head">
+  <div><h1><%= rep.title %></h1><p><%= rep.description %></p></div>
+  <div class="btn-row">
+    <a class="btn secondary" href="/admin/reports">All reports</a>
+    <a class="btn secondary" href="/admin/reports/<%= key %>?<%= qs ? qs + '&' : '' %>format=csv"><%- icon('download', 16) %> Download CSV</a>
+    <button class="btn" type="button" data-print><%- icon('print', 16) %> Print</button>
+  </div>
+</div>
+<% if (rep.filters.length) { %>
+<form class="filters" method="get" action="/admin/reports/<%= key %>">
+  <% if (has('from')) { %><div class="field"><label for="from">From</label><input id="from" type="date" name="from" value="<%= f.from %>"></div><% } %>
+  <% if (has('to')) { %><div class="field"><label for="to">To</label><input id="to" type="date" name="to" value="<%= f.to %>"></div><% } %>
+  <% if (has('class')) { %><div class="field"><label for="class">Class</label>
+    <select id="class" name="class"><option value="">All classes</option>
+      <% classes.forEach(function (c) { %><option value="<%= c.id %>" <%= String(f.class) === String(c.id) ? 'selected' : '' %>><%= c.name %></option><% }) %>
+    </select></div><% } %>
+  <% if (has('subject')) { %><div class="field"><label for="subject">Subject</label>
+    <select id="subject" name="subject"><option value="">All subjects</option>
+      <% subjects.forEach(function (s) { %><option value="<%= s.id %>" <%= String(f.subject) === String(s.id) ? 'selected' : '' %>><%= s.name %></option><% }) %>
+    </select></div><% } %>
+  <% if (has('category')) { %><div class="field"><label for="category">Type</label>
+    <select id="category" name="category"><option value="">All types</option>
+      <% Object.keys(CATEGORY_LABEL).forEach(function (k) { %><option value="<%= k %>" <%= f.category === k ? 'selected' : '' %>><%= CATEGORY_LABEL[k] %></option><% }) %>
+    </select></div><% } %>
+  <% if (has('method')) { %><div class="field"><label for="method">Method</label>
+    <select id="method" name="method"><option value="">All methods</option>
+      <% METHODS.forEach(function (m) { %><option value="<%= m %>" <%= f.method === m ? 'selected' : '' %>><%= m %></option><% }) %>
+    </select></div><% } %>
+  <% if (has('status')) { %><div class="field"><label for="status">Status</label>
+    <select id="status" name="status"><option value="">All</option>
+      <% statusOpts.forEach(function (s) { %><option value="<%= s %>" <%= f.status === s ? 'selected' : '' %>><%= s.charAt(0).toUpperCase() + s.slice(1) %></option><% }) %>
+    </select></div><% } %>
+  <% if (has('term')) { %><div class="field"><label for="term">Term</label>
+    <select id="term" name="term"><option value="">All terms</option>
+      <% ['Term 1', 'Term 2', 'Term 3'].forEach(function (t) { %><option value="<%= t %>" <%= f.term === t ? 'selected' : '' %>><%= t %></option><% }) %>
+    </select></div><% } %>
+  <% if (has('year')) { %><div class="field"><label for="year">Academic year</label>
+    <select id="year" name="year"><option value="">All years</option>
+      <% years.forEach(function (y) { %><option value="<%= y %>" <%= f.year === y ? 'selected' : '' %>><%= y %></option><% }) %>
+    </select></div><% } %>
+  <div class="btn-row"><button class="btn" type="submit">Run report</button><a class="btn secondary" href="/admin/reports/<%= key %>">Reset</a></div>
+</form>
+<% } %>
+<div class="card" style="margin-bottom:1rem">
+  <% data.summary.forEach(function (s, i) { %><p style="margin:.15rem 0;<%= i === 0 ? 'font-weight:700' : '' %>"><%= s %></p><% }) %>
+  <p class="muted small" style="margin:.5rem 0 0">Generated <%= generated %> · <%= school.school_name %></p>
+</div>
+<% if (!data.rows.length) { %>
+  <div class="empty">No records match these filters.</div>
+<% } else { %>
+<div class="table-wrap">
+  <table>
+    <thead><tr><% data.headers.forEach(function (h) { %><th><%= h %></th><% }) %></tr></thead>
+    <tbody>
+    <% data.rows.forEach(function (row) { %>
+      <tr><% row.forEach(function (cell) { %><td><%= cell == null ? '' : cell %></td><% }) %></tr>
+    <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } %>
+<%- include('../partials/portal-foot') %>

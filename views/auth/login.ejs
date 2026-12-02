@@ -1,0 +1,21 @@
+<%- include('../partials/public-head') %>
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="center" style="margin-bottom:1rem"><div class="brand" style="justify-content:center;color:var(--black);padding:0 0 .4rem"><%- include('../partials/logo') %></div></div>
+    <h1 class="center">Student &amp; staff login</h1>
+    <p class="muted center small">Administrators, teachers, bursars and students sign in here.</p>
+    <% if (loggedOut) { %><div class="flashes"><div class="flash success">You have been logged out safely.</div></div><% } %>
+    <form method="post" action="/login" autocomplete="on">
+      <%- include('../partials/csrf') %>
+      <div class="field"><label for="username">Username or email</label>
+        <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+        <div class="hint">Students: use your Student ID, e.g. GRM-2026-0001.</div></div>
+      <div class="field"><label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required></div>
+      <button class="btn block" type="submit" data-once>Log in</button>
+    </form>
+    <p class="center small mt"><a href="/forgot">Forgot your password?</a></p>
+    <p class="center small muted">Not a student yet? <a href="/enroll">Enroll now</a></p>
+  </div>
+</div>
+<%- include('../partials/public-foot') %>

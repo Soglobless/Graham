@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title><%= title ? title + ' · ' : '' %><%= school.school_name %></title>
+  <meta name="theme-color" content="#0f3d2e">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body>
+<% var _p = currentPath || '/'; var _roleLabel = { admin: 'Administrator', bursar: 'Bursar', teacher: 'Teacher', student: 'Student' }[user.role] || user.role; %>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar">
+    <a class="brand" href="/">
+      <%- include('logo') %>
+      <span><b><%= school.school_name %></b><small><%= _roleLabel %> portal</small></span>
+    </a>
+    <nav aria-label="Portal">
+      <% nav.forEach(function (n) { %>
+        <% if (n.section) { %><div class="section"><%= n.section %></div>
+        <% } else {
+          var _full = _p.length > 1 && _p.slice(-1) === '/' ? _p.slice(0, -1) : _p;
+          var _active = n.exact ? (_full === n.href || _full === n.href + '/') : (_full === n.href || _full.indexOf(n.href + '/') === 0);
+        %>
+          <a href="<%= n.href %>" class="<%= _active ? 'active' : '' %>"><%- icon(n.icon) %><span><%= n.label %></span></a>
+        <% } %>
+      <% }) %>
+    </nav>
+  </aside>
+  <div class="scrim"></div>
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-btn" type="button" data-toggle-nav aria-label="Open menu" aria-expanded="false"><%- icon('menu', 20) %></button>
+      <% if (user.role === 'admin' || user.role === 'bursar') { %>
+        <form class="topsearch" action="/admin/search" method="get" role="search">
+          <input type="search" name="q" placeholder="Search students, receipts, payments…" aria-label="Search" value="<%= (typeof query === 'string') ? query : '' %>">
+          <button type="submit" aria-label="Search"><%- icon('search') %></button>
+        </form>
+      <% } %>
+      <div class="grow"></div>
+      <div class="usermenu">
+        <div class="who"><b><%= user.full_name %></b><br><small><%= _roleLabel %></small></div>
+        <a class="btn sm secondary" href="/account/password">Password</a>
+        <form class="inline" action="/logout" method="post"><%- include('csrf') %>
+          <button class="btn sm secondary" type="submit"><%- icon('logout', 16) %> Log out</button>
+        </form>
+      </div>
+    </header>
+    <main class="content" id="main">
+<%- include('flash') %>

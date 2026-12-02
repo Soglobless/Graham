@@ -1,0 +1,26 @@
+<%- include('../partials/public-head') %>
+<div class="page-hero"><div class="wrap"><h1>Programmes &amp; courses</h1><p>Choose the programme that matches the results you are aiming for.</p></div></div>
+<section class="section">
+  <div class="wrap">
+    <% if (!programmes.length) { %><div class="empty">Programmes will be listed here soon.</div><% } else { %>
+    <div class="cards">
+      <% programmes.forEach(function (p) { %>
+        <article class="pcard">
+          <span class="tag"><%= p.duration || 'Programme' %></span>
+          <h3><%= p.name %></h3>
+          <p class="muted grow"><%= p.description %></p>
+          <% if (p.registration_fee || p.tuition_fee || p.exam_fee) { %>
+          <dl class="kv" style="grid-template-columns:110px 1fr;font-size:.9rem">
+            <% if (p.registration_fee) { %><dt>Registration</dt><dd><%= ghs(p.registration_fee) %></dd><% } %>
+            <% if (p.tuition_fee) { %><dt>Tuition</dt><dd><%= ghs(p.tuition_fee) %></dd><% } %>
+            <% if (p.exam_fee) { %><dt>Examination</dt><dd><%= ghs(p.exam_fee) %></dd><% } %>
+          </dl>
+          <% } %>
+          <a class="btn" href="/enroll?programme=<%= p.id %>">Enroll Now</a>
+        </article>
+      <% }) %>
+    </div>
+    <% } %>
+  </div>
+</section>
+<%- include('../partials/public-foot') %>

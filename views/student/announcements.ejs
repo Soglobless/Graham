@@ -1,0 +1,9 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head"><div><h1>Announcements</h1><p>News and notices from the school.</p></div></div>
+<% if (!rows.length) { %><div class="empty">No announcements.</div><% } else { rows.forEach(function (a) { %>
+  <div class="card mb">
+    <div class="card-head"><h2><%= a.title %></h2><span class="muted small"><%= fmtDate(a.created_at) %></span></div>
+    <p style="margin:0;white-space:pre-line"><%= a.body %></p>
+  </div>
+<% }) } %>
+<%- include('../partials/portal-foot') %>

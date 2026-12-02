@@ -1,0 +1,23 @@
+<%- include('../partials/public-head') %>
+<div class="page-hero"><div class="wrap"><h1>About <%= school.school_name %></h1><p><%= school.tagline %></p></div></div>
+<section class="section">
+  <div class="wrap grid c2" style="align-items:start">
+    <div>
+      <h2>Who we are</h2>
+      <p><%= school.about %></p>
+      <h3>Our mission</h3>
+      <p><%= school.mission %></p>
+      <div class="btn-row"><a class="btn" href="/programmes">Our programmes</a><a class="btn secondary" href="/contact">Contact us</a></div>
+    </div>
+    <div class="card">
+      <h3>How it works</h3>
+      <ol style="padding-left:1.2rem;margin:0;display:grid;gap:.6rem">
+        <li><strong>Apply</strong> – fill in the short enrollment form.</li>
+        <li><strong>Register</strong> – the school office confirms your place and creates your student account and ID.</li>
+        <li><strong>Learn</strong> – attend classes, take regular assessments and read teacher remarks.</li>
+        <li><strong>Track</strong> – follow results, attendance, fees and receipts in your student portal.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+<%- include('../partials/public-foot') %>

@@ -1,0 +1,25 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head"><div><h1>My classes</h1><p>Classes and subjects assigned to you.</p></div></div>
+<% if (!classes.length) { %>
+  <div class="empty">You have not been assigned to any class yet.</div>
+<% } else { %>
+<div class="grid c3">
+  <% classes.forEach(function (c) { %>
+  <div class="card">
+    <h3><a href="/teacher/classes/<%= c.id %>"><%= c.name %></a></h3>
+    <dl class="kv" style="grid-template-columns:100px 1fr">
+      <dt>Programme</dt><dd><%= c.programme_name || '—' %></dd>
+      <dt>Schedule</dt><dd><%= c.schedule || '—' %></dd>
+      <dt>Room</dt><dd><%= c.room || '—' %></dd>
+      <dt>Students</dt><dd><%= c.student_count %></dd>
+      <dt>My subjects</dt><dd><%= c.subjects.join(', ') %></dd>
+    </dl>
+    <div class="btn-row mt">
+      <a class="btn sm" href="/teacher/classes/<%= c.id %>">Open</a>
+      <a class="btn sm secondary" href="/teacher/attendance?class_id=<%= c.id %>">Attendance</a>
+    </div>
+  </div>
+  <% }) %>
+</div>
+<% } %>
+<%- include('../partials/portal-foot') %>

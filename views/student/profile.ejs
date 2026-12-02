@@ -1,0 +1,41 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head"><div><h1>My profile</h1><p>To correct any detail, please contact the school office.</p></div>
+  <a class="btn secondary" href="/account/password">Change password</a></div>
+
+<div class="grid side">
+  <div class="card">
+    <div class="profile-top mb">
+      <img class="avatar xl" src="<%= photoUrl('student', student.photo) %>" alt="Photo of <%= student.full_name %>">
+      <div><h2 style="margin-bottom:.2rem"><%= student.full_name %></h2>
+        <p class="muted" style="margin:0"><%= student.student_no %></p></div>
+    </div>
+    <dl class="kv">
+      <dt>Gender</dt><dd><%= student.gender || '—' %></dd>
+      <dt>Date of birth</dt><dd><%= fmtDate(student.dob) %></dd>
+      <dt>Phone</dt><dd><%= student.phone || '—' %></dd>
+      <dt>Email</dt><dd><%= student.email || '—' %></dd>
+      <dt>Address</dt><dd><%= student.address || '—' %></dd>
+      <dt>Registered</dt><dd><%= fmtDate(student.registered_at) %></dd>
+    </dl>
+  </div>
+  <div>
+    <div class="card mb">
+      <h2>Programme</h2>
+      <dl class="kv" style="grid-template-columns:100px 1fr">
+        <dt>Programme</dt><dd><%= student.programme_name || '—' %></dd>
+        <dt>Class</dt><dd><%= student.class_name || '—' %></dd>
+        <dt>Schedule</dt><dd><%= student.schedule || '—' %></dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h2>Guardian</h2>
+      <dl class="kv" style="grid-template-columns:100px 1fr">
+        <dt>Name</dt><dd><%= student.guardian_name || '—' %></dd>
+        <dt>Relationship</dt><dd><%= student.guardian_relationship || '—' %></dd>
+        <dt>Phone</dt><dd><%= student.guardian_phone || '—' %></dd>
+        <dt>Email</dt><dd><%= student.guardian_email || '—' %></dd>
+      </dl>
+    </div>
+  </div>
+</div>
+<%- include('../partials/portal-foot') %>

@@ -1,0 +1,63 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head"><div><h1>Settings</h1><p>School details shown on the website, receipts and portals.</p></div></div>
+<div class="grid side">
+  <form class="card" method="post" action="/admin/settings?_csrf=<%= csrfToken %>" enctype="multipart/form-data">
+    <%- include('../partials/csrf') %>
+    <fieldset>
+      <legend>School profile</legend>
+      <div class="form-grid">
+        <div class="field"><label for="school_name">School name</label><input id="school_name" name="school_name" type="text" maxlength="80" required value="<%= school.school_name %>"></div>
+        <div class="field"><label for="tagline">Tagline</label><input id="tagline" name="tagline" type="text" maxlength="120" value="<%= school.tagline %>"></div>
+        <div class="field full"><label for="about">About the school</label><textarea id="about" name="about" rows="5" maxlength="2000"><%= school.about %></textarea></div>
+        <div class="field full"><label for="mission">Mission</label><textarea id="mission" name="mission" rows="3" maxlength="600"><%= school.mission %></textarea></div>
+        <div class="field full">
+          <label for="logo">School logo</label>
+          <% if (school.logo) { %><div style="margin-bottom:.4rem"><img src="/media/logo/<%= encodeURIComponent(school.logo) %>" alt="Current logo" style="max-height:64px"></div><% } %>
+          <input id="logo" name="logo" type="file" accept="image/png,image/jpeg">
+          <div class="hint">PNG or JPG. Leave empty to keep the current logo.</div>
+        </div>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Contact</legend>
+      <div class="form-grid">
+        <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" maxlength="40" value="<%= school.phone %>"></div>
+        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" maxlength="120" value="<%= school.email %>"></div>
+        <div class="field full"><label for="address">Address</label><input id="address" name="address" type="text" maxlength="200" value="<%= school.address %>"></div>
+        <div class="field full"><label for="opening_hours">Opening hours</label><input id="opening_hours" name="opening_hours" type="text" maxlength="120" value="<%= school.opening_hours %>"></div>
+        <div class="field full">
+          <label for="map_embed_url">Google Maps embed URL</label>
+          <input id="map_embed_url" name="map_embed_url" type="url" maxlength="600" value="<%= school.map_embed_url %>">
+          <div class="hint">In Google Maps choose Share, then "Embed a map", and paste the src link (starts with https://www.google.com/maps/embed?).</div>
+        </div>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Academic &amp; receipts</legend>
+      <div class="form-grid">
+        <div class="field"><label for="academic_year">Current academic year</label><input id="academic_year" name="academic_year" type="text" maxlength="20" placeholder="2025/2026" value="<%= school.academic_year %>"></div>
+        <div class="field"><label for="term">Current term</label><input id="term" name="term" type="text" maxlength="30" value="<%= school.term %>"></div>
+        <div class="field full"><label for="receipt_footer">Receipt footer text</label><input id="receipt_footer" name="receipt_footer" type="text" maxlength="300" value="<%= school.receipt_footer %>"></div>
+      </div>
+    </fieldset>
+    <button class="btn" type="submit" data-once>Save settings</button>
+  </form>
+  <div>
+    <div class="card" style="margin-bottom:1.1rem">
+      <h3>System status</h3>
+      <dl class="kv" style="grid-template-columns:1fr auto">
+        <dt>Online payments</dt><dd><%- include('../partials/badge', { status: gateway === 'live' ? 'active' : gateway === 'test' ? 'pending' : 'inactive' }) %> <span class="small muted"><%= gateway === 'live' ? 'Live' : gateway === 'test' ? 'Test mode' : 'Off' %></span></dd>
+        <dt>Email sending</dt><dd><%- include('../partials/badge', { status: email ? 'active' : 'inactive' }) %> <span class="small muted"><%= email ? 'On' : 'Off' %></span></dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h3>Recent activity</h3>
+      <% if (!audit.length) { %><div class="empty">No activity yet.</div><% } else { %>
+        <% audit.forEach(function (a) { %>
+          <p class="small" style="margin:.4rem 0"><strong><%= a.action.replace(/_/g, ' ') %></strong><%= a.detail ? ' · ' + a.detail : '' %><br><span class="muted"><%= a.username || 'system' %> · <%= fmtDateTime(a.created_at) %></span></p>
+        <% }) %>
+      <% } %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/portal-foot') %>

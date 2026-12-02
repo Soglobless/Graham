@@ -1,0 +1,35 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head"><div><h1>Receipts</h1><p>Official receipts for successful payments.</p></div></div>
+<form class="filters" method="get" action="/admin/receipts" role="search">
+  <div class="field grow"><label for="q">Search</label><input id="q" type="search" name="q" value="<%= filters.q %>" placeholder="Receipt no., student name or ID, transaction ID"></div>
+  <div class="field"><label for="from">From</label><input id="from" type="date" name="from" value="<%= filters.from %>"></div>
+  <div class="field"><label for="to">To</label><input id="to" type="date" name="to" value="<%= filters.to %>"></div>
+  <div class="btn-row"><button class="btn" type="submit">Search</button><a class="btn secondary" href="/admin/receipts">Reset</a></div>
+</form>
+<% if (!rows.length) { %>
+  <div class="empty">No receipts found.</div>
+<% } else { %>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Receipt no.</th><th>Date</th><th>Student</th><th>Type</th><th>Method</th><th class="right">Amount</th><th></th></tr></thead>
+    <tbody>
+    <% rows.forEach(function (r) { %>
+      <tr>
+        <td><strong><%= r.receipt_no %></strong></td>
+        <td><%= fmtDate(r.paid_at) %></td>
+        <td><%= r.full_name %><br><span class="muted small"><%= r.student_no %></span></td>
+        <td><%= CATEGORY_LABEL[r.category] || r.category %></td>
+        <td><%= r.method %></td>
+        <td class="right"><%= ghs(r.amount) %></td>
+        <td class="right"><div class="btn-row" style="justify-content:flex-end">
+          <a class="btn sm" href="/receipts/<%= encodeURIComponent(r.receipt_no) %>">View</a>
+          <a class="btn sm secondary" href="/receipts/<%= encodeURIComponent(r.receipt_no) %>/pdf" target="_blank" rel="noopener">PDF</a>
+        </div></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('../partials/pagination', { pg }) %>
+<% } %>
+<%- include('../partials/portal-foot') %>

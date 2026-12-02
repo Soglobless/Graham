@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title><%= title %> · <%= school.school_name %></title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body>
+<div class="receipt-wrap">
+  <div class="btn-row no-print" style="margin-bottom:1rem">
+    <a class="btn secondary" href="<%= back %>">&larr; Back</a>
+    <button class="btn" type="button" data-print><%- icon('print') %> Print receipt</button>
+    <a class="btn" href="/receipts/<%= encodeURIComponent(r.receipt_no) %>/pdf"><%- icon('download') %> Download PDF</a>
+  </div>
+  <div class="receipt">
+    <div class="head">
+      <div class="brand" style="padding:0"><%- include('partials/logo') %></div>
+      <div>
+        <h2><%= school.school_name %></h2>
+        <p><%= [school.address, school.phone, school.email].filter(Boolean).join(' · ') %></p>
+      </div>
+    </div>
+    <div class="body">
+      <div class="title">
+        <div><h1>PAYMENT RECEIPT</h1><span class="muted small">Receipt No. <strong><%= r.receipt_no %></strong></span></div>
+        <span class="stamp">PAID</span>
+      </div>
+      <table>
+        <tr><td>Date</td><td><%= fmtDateTime(r.paid_at || r.created_at) %></td></tr>
+        <tr><td>Student name</td><td><strong><%= r.student_name %></strong></td></tr>
+        <tr><td>Student ID</td><td><%= r.student_no %></td></tr>
+        <tr><td>Programme / class</td><td><%= [r.programme_name, r.class_name].filter(Boolean).join(' – ') || '-' %></td></tr>
+        <tr><td>Payment description</td><td><%= r.description || CATEGORY_LABEL[r.category] %></td></tr>
+        <tr><td>Payment method</td><td><%= r.method || '-' %></td></tr>
+        <tr><td>Transaction ID</td><td><%= r.transaction_id || r.reference %></td></tr>
+        <tr><td>Status</td><td><%- include('partials/badge', { status: 'success' }) %></td></tr>
+      </table>
+      <div class="total"><span>Amount paid</span><span class="amt"><%= ghs(r.amount) %></span></div>
+    </div>
+    <div class="foot"><%= school.receipt_footer %></div>
+  </div>
+</div>
+</body>
+</html>

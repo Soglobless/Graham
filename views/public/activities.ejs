@@ -1,0 +1,18 @@
+<%- include('../partials/public-head') %>
+<div class="page-hero"><div class="wrap"><h1>School activities</h1><p>Learning is more than lessons – see what is happening at school.</p></div></div>
+<section class="section">
+  <div class="wrap">
+    <% if (!activities.length) { %><div class="empty">Activities will be posted here soon.</div><% } else { %>
+    <div class="cards">
+      <% activities.forEach(function (a) { %>
+        <article class="pcard">
+          <% if (a.file) { %><img src="<%= photoUrl('activity', a.file) %>" alt="" loading="lazy" style="border-radius:10px;aspect-ratio:16/10;object-fit:cover;width:100%"><% } %>
+          <% if (a.event_date) { %><span class="tag"><%= fmtDate(a.event_date) %></span><% } %>
+          <h3><%= a.title %></h3><p class="muted"><%= a.description %></p>
+        </article>
+      <% }) %>
+    </div>
+    <% } %>
+  </div>
+</section>
+<%- include('../partials/public-foot') %>

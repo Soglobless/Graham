@@ -1,0 +1,33 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head"><div><h1>My profile</h1><p>You can update your phone, bio and photo. Other details are managed by the school office.</p></div>
+  <a class="btn secondary" href="/account/password">Change password</a></div>
+
+<div class="grid side">
+  <div class="card">
+    <div class="profile-top mb">
+      <img class="avatar xl" src="<%= photoUrl('teacher', t.photo) %>" alt="Photo of <%= t.full_name %>">
+      <div><h2 style="margin-bottom:.2rem"><%= t.full_name %></h2>
+        <p class="muted" style="margin:0"><%= t.qualification || '' %></p>
+        <p class="muted" style="margin:0"><%= t.email || user.email || '' %></p></div>
+    </div>
+    <form method="post" action="/teacher/profile?_csrf=<%= csrfToken %>" enctype="multipart/form-data">
+      <%- include('../partials/csrf') %>
+      <div class="form-grid">
+        <div class="field"><label for="phone">Phone</label><input id="phone" type="tel" name="phone" maxlength="30" value="<%= t.phone %>"></div>
+        <div class="field"><label for="photo">New photo</label><input id="photo" type="file" name="photo" accept="image/*"></div>
+        <div class="field full"><label for="bio">Bio</label><textarea id="bio" name="bio" maxlength="1200"><%= t.bio %></textarea></div>
+      </div>
+      <button class="btn" type="submit" data-once>Save changes</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>My classes &amp; subjects</h2>
+    <% if (!assignments.length) { %><p class="muted">No assignments yet.</p><% } else { %>
+    <ul style="margin:0;padding-left:1.1rem">
+      <% assignments.forEach(function (a) { %><li><strong><%= a.class_name %></strong> — <%= a.subject_name %></li><% }) %>
+    </ul>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/portal-foot') %>

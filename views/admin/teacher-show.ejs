@@ -1,0 +1,88 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head">
+  <div><h1><%= t.full_name %></h1><p><%= t.subject_summary || 'Teacher' %></p></div>
+  <div class="btn-row">
+    <a class="btn secondary" href="/admin/teachers">&larr; Teachers</a>
+    <a class="btn" href="/admin/teachers/<%= t.id %>/edit">Edit</a>
+  </div>
+</div>
+
+<% if (creds) { %>
+<div class="creds">
+  <strong>Login details for <%= creds.name %></strong>
+  <p class="small muted" style="margin:.3rem 0 .6rem">Share these with the teacher now. The password is shown only once and must be changed at first login.</p>
+  <p style="margin:0">Username: <code><%= creds.username %></code> &nbsp; Temporary password: <code><%= creds.password %></code></p>
+</div>
+<% } %>
+
+<div class="grid side mb">
+  <div class="card">
+    <div class="profile-top">
+      <img class="avatar xl" src="<%= photoUrl('teacher', t.photo) %>" alt="Photo of <%= t.full_name %>">
+      <div>
+        <h2 style="margin-bottom:.3rem"><%= t.full_name %></h2>
+        <%- include('../partials/badge', { status: t.active ? 'active' : 'inactive' }) %>
+        <% if (t.show_public) { %><span class="badge info">On website</span><% } %>
+      </div>
+    </div>
+    <dl class="kv mt">
+      <dt>Email</dt><dd><%= t.email || '—' %></dd>
+      <dt>Phone</dt><dd><%= t.phone || '—' %></dd>
+      <dt>Subjects</dt><dd><%= t.subject_summary || '—' %></dd>
+      <dt>Qualification</dt><dd><%= t.qualification || '—' %></dd>
+      <dt>Last login</dt><dd><%= t.last_login ? fmtDateTime(t.last_login) : 'Never' %></dd>
+      <% if (t.bio) { %><dt>Bio</dt><dd><%= t.bio %></dd><% } %>
+    </dl>
+  </div>
+  <% if (t.user_id) { %>
+  <div class="card">
+    <h3>Account</h3>
+    <p class="small muted">Username: <strong><%= t.username %></strong></p>
+    <div class="btn-row">
+      <form class="inline" method="post" action="/admin/teachers/<%= t.id %>/reset-password" data-confirm="Generate a new temporary password for this teacher? The old password will stop working.">
+        <%- include('../partials/csrf') %><button class="btn sm secondary" type="submit">Reset password</button>
+      </form>
+      <form class="inline" method="post" action="/admin/teachers/<%= t.id %>/status" <% if (t.active) { %>data-confirm="Deactivate this teacher's account?"<% } %>>
+        <%- include('../partials/csrf') %><input type="hidden" name="active" value="<%= t.active ? '0' : '1' %>">
+        <button class="btn sm <%= t.active ? 'danger' : '' %>" type="submit"><%= t.active ? 'Deactivate account' : 'Activate account' %></button>
+      </form>
+    </div>
+  </div>
+  <% } %>
+</div>
+
+<div class="card">
+  <div class="card-head"><h2>Class &amp; subject assignments</h2></div>
+  <p class="muted small">A teacher only sees the classes and subjects assigned to them.</p>
+  <% if (!assignments.length) { %><div class="empty">No assignments yet.</div><% } else { %>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Class</th><th>Subject</th><th></th></tr></thead>
+    <tbody>
+    <% assignments.forEach(function (a) { %>
+      <tr>
+        <td><a href="/admin/classes/<%= a.class_id %>"><%= a.class_name %></a></td><td><%= a.subject_name %></td>
+        <td class="actions"><form class="inline" method="post" action="/admin/teachers/<%= t.id %>/assignments/<%= a.id %>/delete" data-confirm="Remove this assignment?">
+          <%- include('../partials/csrf') %><button class="btn sm danger" type="submit">Remove</button></form></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+
+  <form class="mt" method="post" action="/admin/teachers/<%= t.id %>/assignments">
+    <%- include('../partials/csrf') %>
+    <h3>Add assignment</h3>
+    <% if (!classes.length || !subjects.length) { %><p class="muted">Create at least one class and one subject first.</p><% } else { %>
+    <div class="form-grid">
+      <div class="field"><label for="as-class">Class *</label>
+        <select id="as-class" name="class_id" required><option value="">Select class</option>
+          <% classes.forEach(function (c) { %><option value="<%= c.id %>"><%= c.name %></option><% }) %></select></div>
+      <div class="field"><label for="as-subject">Subject *</label>
+        <select id="as-subject" name="subject_id" required><option value="">Select subject</option>
+          <% subjects.forEach(function (s) { %><option value="<%= s.id %>"><%= s.name %></option><% }) %></select></div>
+    </div>
+    <button class="btn" type="submit">Assign</button>
+    <% } %>
+  </form>
+</div>
+<%- include('../partials/portal-foot') %>

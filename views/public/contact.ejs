@@ -1,0 +1,31 @@
+<%- include('../partials/public-head') %>
+<div class="page-hero"><div class="wrap"><h1>Contact us</h1><p>Questions about admission, fees or programmes? Send us a message.</p></div></div>
+<section class="section">
+  <div class="wrap grid side">
+    <div class="card">
+      <h2>Send a message</h2>
+      <form method="post" action="/contact">
+        <%- include('../partials/csrf') %>
+        <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <div class="form-grid">
+          <div class="field"><label for="name">Your name</label><input id="name" name="name" type="text" maxlength="100" required value="<%= form.name || '' %>"></div>
+          <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" maxlength="30" value="<%= form.phone || '' %>"></div>
+          <div class="field full"><label for="email">Email</label><input id="email" name="email" type="email" maxlength="120" value="<%= form.email || '' %>"><div class="hint">Give an email or a phone number so we can reply.</div></div>
+          <div class="field full"><label for="message">Message</label><textarea id="message" name="message" maxlength="2000" required><%= form.message || '' %></textarea></div>
+        </div>
+        <button class="btn" type="submit" data-once>Send message</button>
+      </form>
+    </div>
+    <div class="card">
+      <h3>School details</h3>
+      <dl class="kv" style="grid-template-columns:90px 1fr">
+        <dt>Address</dt><dd><%= school.address %></dd>
+        <dt>Phone</dt><dd><a href="tel:<%= school.phone.replace(/[^+\d]/g, '') %>"><%= school.phone %></a></dd>
+        <dt>Email</dt><dd><a href="mailto:<%= school.email %>"><%= school.email %></a></dd>
+        <dt>Hours</dt><dd><%= school.opening_hours %></dd>
+      </dl>
+      <a class="btn secondary" href="/location">View location &amp; map</a>
+    </div>
+  </div>
+</section>
+<%- include('../partials/public-foot') %>

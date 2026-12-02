@@ -1,0 +1,46 @@
+<%- include('../partials/portal-head') %>
+<div class="page-head"><div><h1>Attendance</h1><p>Choose a class and date, then mark each student.</p></div></div>
+
+<% if (!classes.length) { %><div class="empty">You have not been assigned to any class yet.</div><% } else { %>
+<form class="filters" method="get" action="/teacher/attendance">
+  <div class="field"><label for="class_id">Class</label>
+    <select id="class_id" name="class_id" data-autosubmit>
+      <% classes.forEach(function (c) { %><option value="<%= c.id %>" <%= c.id === classId ? 'selected' : '' %>><%= c.name %></option><% }) %>
+    </select></div>
+  <div class="field"><label for="date">Date</label><input id="date" type="date" name="date" value="<%= date %>" max="<%= today %>" data-autosubmit></div>
+  <noscript><div class="btn-row"><button class="btn" type="submit">Load</button></div></noscript>
+</form>
+
+<% if (!students.length) { %><div class="empty">There are no students in this class.</div><% } else { %>
+<form method="post" action="/teacher/attendance">
+  <%- include('../partials/csrf') %>
+  <input type="hidden" name="class_id" value="<%= classId %>">
+  <input type="hidden" name="date" value="<%= date %>">
+  <div class="card">
+    <div class="card-head">
+      <h2><%= fmtDate(date) %></h2>
+      <button class="btn sm light" type="button" data-mark-all>Mark all present</button>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Student</th><th>Status</th><th>Remark</th></tr></thead>
+      <tbody>
+      <% students.forEach(function (s) { %>
+        <tr>
+          <td><strong><%= s.full_name %></strong><br><span class="muted small"><%= s.student_no %></span></td>
+          <td><div class="att-opts" role="radiogroup" aria-label="Attendance for <%= s.full_name %>">
+            <% ['present', 'absent', 'late', 'excused'].forEach(function (st) { %>
+              <label><input type="radio" name="status_<%= s.id %>" value="<%= st %>" <%= s.status === st ? 'checked' : '' %>> <%= st.charAt(0).toUpperCase() + st.slice(1) %></label>
+            <% }) %>
+          </div></td>
+          <td><label class="sr-only" for="rm<%= s.id %>">Remark for <%= s.full_name %></label>
+            <input id="rm<%= s.id %>" type="text" name="remark_<%= s.id %>" maxlength="150" value="<%= s.remark || '' %>" placeholder="Optional"></td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table></div>
+    <div class="btn-row mt"><button class="btn" type="submit" data-once>Save attendance</button></div>
+  </div>
+</form>
+<% } %>
+<% } %>
+<%- include('../partials/portal-foot') %>
